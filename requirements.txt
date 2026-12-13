@@ -1,0 +1,16 @@
+# Core Agent & Orchestration
+langgraph
+langchain
+langchain-google-genai
+google-genai
+
+# Data Validation & Configuration
+pydantic
+pydantic-settings
+python-dotenv
+
+# HTTP Client (Adzuna Jobs API)
+httpx
+
+# Frontend
+streamlit
