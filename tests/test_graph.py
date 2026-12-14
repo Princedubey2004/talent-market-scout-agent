@@ -1,6 +1,7 @@
 """Focused tests for Talent Market Scout LangGraph workflow."""
 
 import unittest
+from unittest.mock import MagicMock, patch
 
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import Command
@@ -10,6 +11,18 @@ from app.graph import (
     build_graph,
     build_thread_config,
 )
+from app.nodes.analysis import BatchSkillExtraction
+from app.nodes.intake import IntakeExtraction
+from app.nodes.planning import SearchPlanOutput
+
+
+def _make_mock_llm(structured_response: object) -> MagicMock:
+    """Create a mocked Gemini LLM returning a fixed structured output."""
+    mock_structured = MagicMock()
+    mock_structured.invoke.return_value = structured_response
+    mock_llm = MagicMock()
+    mock_llm.with_structured_output.return_value = mock_structured
+    return mock_llm
 
 
 class TestTalentMarketScoutGraph(unittest.TestCase):
@@ -17,6 +30,45 @@ class TestTalentMarketScoutGraph(unittest.TestCase):
 
     def setUp(self) -> None:
         self.graph = build_graph(checkpointer=MemorySaver())
+        self.intake_llm = _make_mock_llm(
+            IntakeExtraction(role=None, location=None, is_request_clear=False)
+        )
+        self.planning_llm = _make_mock_llm(
+            SearchPlanOutput(
+                search_titles=["Target Role"],
+                date_range="30d",
+                target_postings=20,
+            )
+        )
+        self.analysis_llm = _make_mock_llm(BatchSkillExtraction(items=[]))
+        self.reporting_llm = _make_mock_llm({"invalid": "triggers_fast_fallback"})
+
+        self.intake_patcher = patch(
+            "app.nodes.intake.get_llm", return_value=self.intake_llm
+        )
+        self.planning_patcher = patch(
+            "app.nodes.planning.get_llm", return_value=self.planning_llm
+        )
+        self.analysis_patcher = patch(
+            "app.nodes.analysis.get_llm", return_value=self.analysis_llm
+        )
+        self.reporting_patcher = patch(
+            "app.nodes.reporting.get_llm", return_value=self.reporting_llm
+        )
+        self.fetching_tools_patcher = patch(
+            "app.nodes.fetching.get_llm_with_tools",
+            side_effect=RuntimeError("mocked offline"),
+        )
+        self.intake_patcher.start()
+        self.planning_patcher.start()
+        self.analysis_patcher.start()
+        self.reporting_patcher.start()
+        self.fetching_tools_patcher.start()
+        self.addCleanup(self.intake_patcher.stop)
+        self.addCleanup(self.planning_patcher.stop)
+        self.addCleanup(self.analysis_patcher.stop)
+        self.addCleanup(self.reporting_patcher.stop)
+        self.addCleanup(self.fetching_tools_patcher.stop)
 
     def test_dictionary_clarification_answers(self) -> None:
         """Dictionary answers update state fields and preserve clarification_answers."""
@@ -125,6 +177,21 @@ class TestTalentMarketScoutGraph(unittest.TestCase):
 
     def test_maximum_two_retries_and_preserve_postings(self) -> None:
         """Fetching stops at MAX_FETCH_RETRIES and preserves existing postings."""
+        self.intake_llm.with_structured_output.return_value.invoke.return_value = (
+            IntakeExtraction(
+                role="Backend Engineer",
+                location="Pune",
+                is_request_clear=True,
+            )
+        )
+        self.planning_llm.with_structured_output.return_value.invoke.return_value = (
+            SearchPlanOutput(
+                search_titles=["Backend Engineer"],
+                date_range="30d",
+                target_postings=20,
+            )
+        )
+
         seed_posting = {
             "job_id": "seed-1",
             "title": "Backend Engineer",
@@ -149,7 +216,7 @@ class TestTalentMarketScoutGraph(unittest.TestCase):
         self.assertEqual(result["postings"], [seed_posting])
         self.assertEqual(result["unique_postings"], [seed_posting])
         self.assertEqual(result["total_fetched"], 1)
-        self.assertEqual(result["demand_analysis"], {})
+        self.assertEqual(result["demand_analysis"]["postings_count"], 1)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,31 @@
+{
+  "is_request_clear": true,
+  "clarification_attempts": 0,
+  "role": "Data Analyst",
+  "location": "Bangalore, India",
+  "seniority": "Entry-level / Junior",
+  "work_mode": null,
+  "currency": null,
+  "search_titles": [
+    "Junior Data Analyst",
+    "Entry Level Data Analyst",
+    "Associate Data Analyst",
+    "Graduate Data Analyst"
+  ],
+  "total_fetched": 25,
+  "unique_postings_count": 25,
+  "retry_count": 1,
+  "search_complete": true,
+  "hiring_outlook": "Competitive",
+  "assumptions": [],
+  "run_notes": [
+    "Intake parsed request using Gemini.",
+    "Intake evaluated request (is_request_clear=True).",
+    "Planning node generated 4 search title(s) using Gemini.",
+    "Fetching attempt 1/2 (country=in): queried 3 search(es), fetched 25 new posting(s), 25 unique total.",
+    "Processed 25 posting(s) for skills across 1 batch(es) (max 200/batch).",
+    "Analysis node completed on 25 unique posting(s).",
+    "Reporting node generated final brief using Gemini."
+  ],
+  "errors": []
+}

@@ -1,0 +1,133 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore, India",
+  "summary": "The Bangalore market for entry-level and junior Data Analysts shows steady demand with 25 total postings analyzed, 20% of which were published in the last 14 days. Hiring is distributed across multinational enterprises and tech firms including ADM, Solera, Brillio, and Expedia Group. While foundational skills like Power BI and SQL remain standard, employers are increasingly seeking competencies in Generative AI, Microsoft Fabric, and rapid prototyping. Transparent compensation data is completely absent across all postings, requiring proactive compensation benchmarking.",
+  "total_postings": 25,
+  "recent_postings": 5,
+  "top_employers": [
+    {
+      "company": "ADM",
+      "postings_count": 2,
+      "percentage": 8.0
+    },
+    {
+      "company": "Solera",
+      "postings_count": 2,
+      "percentage": 8.0
+    },
+    {
+      "company": "Brillio",
+      "postings_count": 2,
+      "percentage": 8.0
+    },
+    {
+      "company": "Tredence Inc",
+      "postings_count": 1,
+      "percentage": 4.0
+    },
+    {
+      "company": "Skan AI",
+      "postings_count": 1,
+      "percentage": 4.0
+    },
+    {
+      "company": "IMI Process Automation",
+      "postings_count": 1,
+      "percentage": 4.0
+    },
+    {
+      "company": "CommerceIQ",
+      "postings_count": 1,
+      "percentage": 4.0
+    },
+    {
+      "company": "Smartstream Limited",
+      "postings_count": 1,
+      "percentage": 4.0
+    },
+    {
+      "company": "Expedia Group",
+      "postings_count": 1,
+      "percentage": 4.0
+    },
+    {
+      "company": "ZeroFOX",
+      "postings_count": 1,
+      "percentage": 4.0
+    }
+  ],
+  "salary_analysis": {
+    "currency": null,
+    "salary_period": "unknown",
+    "sample_size": 0,
+    "min_salary": null,
+    "max_salary": null,
+    "median_salary": null,
+    "mean_salary": null,
+    "p25_salary": null,
+    "p75_salary": null,
+    "salary_disclosure_percentage": 0.0,
+    "salary_groups": [],
+    "notes": [
+      "No valid salary data disclosed in the collected postings."
+    ]
+  },
+  "skills_analysis": {
+    "category": "skills",
+    "summary": "Top in-demand skills across 25 postings: Power BI, SQL, Generative AI, rapid prototyping, data science.",
+    "key_findings": [
+      "Power BI: 3 postings (12.0%)",
+      "SQL: 2 postings (8.0%)",
+      "Generative AI: 2 postings (8.0%)",
+      "rapid prototyping: 2 postings (8.0%)",
+      "data science: 2 postings (8.0%)"
+    ],
+    "postings_count": 18,
+    "confidence": "medium",
+    "confidence_reason": "Supported by a moderate sample of 18 postings with extracted skills (72% completeness)."
+  },
+  "insights": [
+    {
+      "category": "demand",
+      "summary": "Analyzed 25 unique postings; 5 of 25 with timestamps were posted in the last 14 days.",
+      "key_findings": [
+        "Total unique postings analyzed: 25.",
+        "5 of 25 dated postings (20.0%) were published within the last 14 days."
+      ],
+      "postings_count": 25,
+      "confidence": "high",
+      "confidence_reason": "Supported by 25 unique postings with strong data completeness (100%)."
+    },
+    {
+      "category": "skills",
+      "summary": "Top in-demand skills across 25 postings: Power BI, SQL, Generative AI, rapid prototyping, data science.",
+      "key_findings": [
+        "Power BI: 3 postings (12.0%)",
+        "SQL: 2 postings (8.0%)",
+        "Generative AI: 2 postings (8.0%)",
+        "rapid prototyping: 2 postings (8.0%)",
+        "data science: 2 postings (8.0%)"
+      ],
+      "postings_count": 18,
+      "confidence": "medium",
+      "confidence_reason": "Supported by a moderate sample of 18 postings with extracted skills (72% completeness)."
+    }
+  ],
+  "recommendations": [
+    "Optimize candidate search by targeting specific titles including Junior Data Analyst, Entry Level Data Analyst, Associate Data Analyst, and Graduate Data Analyst.",
+    "Establish compensation ranges using external market benchmarks, as 0% of active postings in the market disclosed salary details.",
+    "Prioritize core technical evaluation in Power BI and SQL, while screening for value-add exposure to Generative AI, Microsoft Fabric, and rapid prototyping."
+  ],
+  "hiring_outlook": "Competitive",
+  "hiring_outlook_reason": "Active recruiting across prominent tech employers with 20% recent posting velocity, combined with demand for emerging skills like Generative AI, creates a competitive hiring landscape.",
+  "assumptions": [],
+  "run_notes": [
+    "Intake parsed request using Gemini.",
+    "Intake evaluated request (is_request_clear=True).",
+    "Planning node generated 4 search title(s) using Gemini.",
+    "Fetching attempt 1/2 (country=in): queried 3 search(es), fetched 25 new posting(s), 25 unique total.",
+    "Processed 25 posting(s) for skills across 1 batch(es) (max 200/batch).",
+    "Analysis node completed on 25 unique posting(s).",
+    "Reporting node generated final brief using Gemini."
+  ]
+}

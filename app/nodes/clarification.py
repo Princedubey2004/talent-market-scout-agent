@@ -64,6 +64,16 @@ def clarification_node(state: TalentMarketScoutState) -> dict[str, Any]:
         Partial state update containing the questions asked, preserved
         `clarification_answers`, updated request fields, and `is_request_clear`.
     """
+    if state.get("role") and state.get("location"):
+        run_notes = list(state.get("run_notes") or [])
+        run_notes.append(
+            "Clarification skipped: role and location are already sufficiently clear."
+        )
+        return {
+            "is_request_clear": True,
+            "run_notes": run_notes,
+        }
+
     question_pairs = _build_clarification_pairs(state)
     questions = [question for _, question in question_pairs]
 

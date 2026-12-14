@@ -75,20 +75,48 @@ class JobPosting(TypedDict, total=False):
     url: Optional[str]
 
 
+class SalaryGroup(TypedDict, total=False):
+    """Compensation statistics for a single (currency, salary_period) group.
+
+    Fields:
+        currency: Currency code (may be inferred from Adzuna country code).
+        salary_period: Compensation reporting period ("yearly", "monthly",
+            "hourly", or "unknown").
+        sample_size: Number of postings in this currency/period group.
+        min_salary: Lowest observed salary in this group.
+        max_salary: Highest observed salary in this group.
+        median_salary: Median compensation in this group.
+        mean_salary: Arithmetic mean compensation in this group.
+        p25_salary: 25th percentile salary in this group.
+        p75_salary: 75th percentile salary in this group.
+    """
+
+    currency: Optional[str]
+    salary_period: str
+    sample_size: int
+    min_salary: Optional[float]
+    max_salary: Optional[float]
+    median_salary: Optional[float]
+    mean_salary: Optional[float]
+    p25_salary: Optional[float]
+    p75_salary: Optional[float]
+
+
 class SalaryAnalysis(TypedDict, total=False):
     """Aggregated compensation statistics computed from collected postings.
 
     Fields:
-        currency: Currency code used for the reported figures.
+        currency: Currency code used for the primary reported figures.
         salary_period: Compensation reporting period (e.g., "yearly",
-            "monthly", "hourly").
-        sample_size: Number of postings with usable salary data.
-        min_salary: Lowest observed salary in the sample.
-        max_salary: Highest observed salary in the sample.
-        median_salary: Median compensation across the sample.
-        mean_salary: Arithmetic mean compensation across the sample.
-        p25_salary: 25th percentile salary.
-        p75_salary: 75th percentile salary.
+            "monthly", "hourly", "unknown").
+        sample_size: Number of postings in the primary salary group.
+        min_salary: Lowest observed salary in the primary group.
+        max_salary: Highest observed salary in the primary group.
+        median_salary: Median compensation across the primary group.
+        mean_salary: Arithmetic mean compensation across the primary group.
+        p25_salary: 25th percentile salary in the primary group.
+        p75_salary: 75th percentile salary in the primary group.
+        salary_groups: Independent statistics grouped by `(currency, salary_period)`.
         notes: Caveats or observations on salary data quality.
     """
 
@@ -101,6 +129,7 @@ class SalaryAnalysis(TypedDict, total=False):
     mean_salary: Optional[float]
     p25_salary: Optional[float]
     p75_salary: Optional[float]
+    salary_groups: list[SalaryGroup]
     notes: list[str]
 
 

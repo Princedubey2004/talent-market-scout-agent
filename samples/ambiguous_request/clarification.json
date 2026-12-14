@@ -1,0 +1,13 @@
+{
+  "interrupted": true,
+  "questions": [
+    "What specific job role or title are you hiring for?",
+    "What seniority level are you targeting (e.g., Junior, Mid, Senior, Staff)?",
+    "What work mode is preferred (onsite, hybrid, or remote)?"
+  ],
+  "answers_submitted": {
+    "role": "Software Engineer",
+    "seniority": "Mid-level",
+    "work_mode": "Any"
+  }
+}

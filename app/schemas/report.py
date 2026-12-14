@@ -25,6 +25,65 @@ class HiringOutlook(str, Enum):
 SalaryPeriod = Literal["yearly", "monthly", "hourly", "unknown"]
 
 
+class SalaryGroupModel(BaseModel):
+    """Compensation statistics for a single (currency, salary_period) group."""
+
+    currency: Optional[str] = Field(
+        default=None,
+        description="ISO currency code (may be inferred from Adzuna country code).",
+    )
+    salary_period: SalaryPeriod = Field(
+        default="unknown",
+        description="Compensation reporting period: yearly, monthly, hourly, or unknown.",
+    )
+    sample_size: int = Field(
+        default=0,
+        ge=0,
+        description="Number of postings in this currency and period group.",
+    )
+    min_salary: Optional[float] = Field(
+        default=None,
+        ge=0,
+        description="Minimum observed salary in this group.",
+    )
+    max_salary: Optional[float] = Field(
+        default=None,
+        ge=0,
+        description="Maximum observed salary in this group.",
+    )
+    median_salary: Optional[float] = Field(
+        default=None,
+        ge=0,
+        description="Median observed salary in this group.",
+    )
+    mean_salary: Optional[float] = Field(
+        default=None,
+        ge=0,
+        description="Arithmetic mean observed salary in this group.",
+    )
+    p25_salary: Optional[float] = Field(
+        default=None,
+        ge=0,
+        description="25th percentile salary in this group.",
+    )
+    p75_salary: Optional[float] = Field(
+        default=None,
+        ge=0,
+        description="75th percentile salary in this group.",
+    )
+
+    @model_validator(mode="after")
+    def validate_salary_bounds(self) -> "SalaryGroupModel":
+        """Ensure min_salary does not exceed max_salary when both are provided."""
+        if (
+            self.min_salary is not None
+            and self.max_salary is not None
+            and self.min_salary > self.max_salary
+        ):
+            raise ValueError("min_salary cannot be greater than max_salary.")
+        return self
+
+
 class SalaryAnalysisModel(BaseModel):
     """Structured compensation statistics derived from job postings."""
 
@@ -76,6 +135,10 @@ class SalaryAnalysisModel(BaseModel):
         ge=0.0,
         le=100.0,
         description="Percentage (0-100) of analyzed postings that disclose salary.",
+    )
+    salary_groups: list[SalaryGroupModel] = Field(
+        default_factory=list,
+        description="Independent salary statistics grouped by currency and salary period.",
     )
     notes: list[str] = Field(
         default_factory=list,
