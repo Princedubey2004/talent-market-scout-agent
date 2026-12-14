@@ -120,6 +120,8 @@ class TestConfigHelper(unittest.TestCase):
                 model="gemini-3.7-flash",
                 temperature=0.2,
                 google_api_key="st-gemini-key",
+                timeout=20.0,
+                max_retries=1,
             )
 
             res = fetch_adzuna_jobs(role="Software Engineer")

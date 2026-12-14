@@ -13,6 +13,8 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_GEMINI_MODEL = "gemini-3.7-flash"
 DEFAULT_TEMPERATURE = 0.2
+DEFAULT_LLM_TIMEOUT_SECONDS = 20.0
+DEFAULT_SDK_MAX_RETRIES = 1
 DEFAULT_MAX_RATE_LIMIT_RETRIES = 2
 DEFAULT_BACKOFF_BASE_SECONDS = 1.0
 
@@ -128,6 +130,8 @@ def get_llm(
         model=resolved_model,
         temperature=temperature,
         google_api_key=api_key,
+        timeout=DEFAULT_LLM_TIMEOUT_SECONDS,
+        max_retries=DEFAULT_SDK_MAX_RETRIES,
     )
 
 

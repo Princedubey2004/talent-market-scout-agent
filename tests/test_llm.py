@@ -42,6 +42,8 @@ class TestGeminiLLM(unittest.TestCase):
             model="gemini-3.7-flash",
             temperature=0.2,
             google_api_key="fake-key-for-test",
+            timeout=20.0,
+            max_retries=1,
         )
 
     def test_get_llm_respects_gemini_model_env_var(self) -> None:
@@ -69,6 +71,8 @@ class TestGeminiLLM(unittest.TestCase):
             model="gemini-2.5-pro",
             temperature=0.2,
             google_api_key="fake-key-for-test",
+            timeout=20.0,
+            max_retries=1,
         )
 
     def test_missing_google_api_key_raises_clean_error(self) -> None:
