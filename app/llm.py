@@ -1,13 +1,12 @@
 """Gemini LLM configuration, tool-binding, and rate-limit retry helpers."""
 
 import logging
-import os
 import time
 from typing import Any, Callable, Optional, Sequence
 
-from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 
+from app.config import get_config_value
 from app.tools.adzuna import search_adzuna_jobs
 
 logger = logging.getLogger(__name__)
@@ -113,17 +112,15 @@ def get_llm(
     Raises:
         ValueError: If `GOOGLE_API_KEY` is missing or empty.
     """
-    load_dotenv()
-
-    api_key = (os.getenv("GOOGLE_API_KEY") or "").strip()
+    api_key = get_config_value("GOOGLE_API_KEY")
     if not api_key:
         raise ValueError(
-            "Missing GOOGLE_API_KEY environment variable. "
-            "Set it in .env before invoking the Gemini LLM."
+            "Missing GOOGLE_API_KEY environment variable or Streamlit secret. "
+            "Set it in .env or st.secrets before invoking the Gemini LLM."
         )
 
     resolved_model = (
-        (model or os.getenv("GEMINI_MODEL") or DEFAULT_GEMINI_MODEL).strip()
+        (model or get_config_value("GEMINI_MODEL") or DEFAULT_GEMINI_MODEL).strip()
         or DEFAULT_GEMINI_MODEL
     )
 

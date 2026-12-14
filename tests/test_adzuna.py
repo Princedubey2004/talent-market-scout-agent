@@ -112,7 +112,7 @@ class TestAdzunaTool(unittest.TestCase):
     def test_missing_credentials_returns_error(self) -> None:
         """Missing credentials fail gracefully without making HTTP calls."""
         with (
-            patch("app.tools.adzuna.load_dotenv"),
+            patch("app.config.load_dotenv"),
             patch.dict(os.environ, {"ADZUNA_APP_ID": "", "ADZUNA_APP_KEY": ""}),
         ):
             result = fetch_adzuna_jobs(role="Data Engineer")

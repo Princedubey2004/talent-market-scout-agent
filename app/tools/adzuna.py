@@ -1,13 +1,12 @@
 """Adzuna Jobs API integration and LangChain tool."""
 
 import logging
-import os
 from typing import Any, Optional
 
 import httpx
-from dotenv import load_dotenv
 from langchain.tools import tool
 
+from app.config import get_config_value
 from app.state import JobPosting
 
 logger = logging.getLogger(__name__)
@@ -194,9 +193,7 @@ def fetch_adzuna_jobs(
     or environment variables. Never exposes API credentials or full request URLs
     in logs or error messages.
     """
-    load_dotenv()
-
-    raw_country = country if country is not None else (os.getenv("ADZUNA_COUNTRY") or DEFAULT_COUNTRY)
+    raw_country = country if country is not None else (get_config_value("ADZUNA_COUNTRY", DEFAULT_COUNTRY) or DEFAULT_COUNTRY)
     if not isinstance(raw_country, str) or not raw_country.strip():
         return _error_response("Country code must be a non-empty 2-letter ISO code.")
     resolved_country = raw_country.strip().lower()
@@ -237,8 +234,8 @@ def fetch_adzuna_jobs(
         )
     role_query = role.strip()
 
-    app_id = (os.getenv("ADZUNA_APP_ID") or "").strip()
-    app_key = (os.getenv("ADZUNA_APP_KEY") or "").strip()
+    app_id = get_config_value("ADZUNA_APP_ID")
+    app_key = get_config_value("ADZUNA_APP_KEY")
     if not app_id or not app_key:
         logger.error("Adzuna credentials are missing from environment.")
         return _error_response(

@@ -23,7 +23,7 @@ class TestGeminiLLM(unittest.TestCase):
         """get_llm uses gemini-3.7-flash and temperature 0.2 by default."""
         mock_instance = MagicMock()
         with (
-            patch("app.llm.load_dotenv"),
+            patch("app.config.load_dotenv"),
             patch.dict(
                 os.environ,
                 {"GOOGLE_API_KEY": "fake-key-for-test", "GEMINI_MODEL": ""},
@@ -48,7 +48,7 @@ class TestGeminiLLM(unittest.TestCase):
         """get_llm uses GEMINI_MODEL environment variable when configured."""
         mock_instance = MagicMock()
         with (
-            patch("app.llm.load_dotenv"),
+            patch("app.config.load_dotenv"),
             patch.dict(
                 os.environ,
                 {
@@ -74,7 +74,7 @@ class TestGeminiLLM(unittest.TestCase):
     def test_missing_google_api_key_raises_clean_error(self) -> None:
         """Missing GOOGLE_API_KEY raises ValueError without leaking secrets."""
         with (
-            patch("app.llm.load_dotenv"),
+            patch("app.config.load_dotenv"),
             patch.dict(os.environ, {"GOOGLE_API_KEY": ""}, clear=False),
             patch("app.llm.ChatGoogleGenerativeAI") as mock_cls,
         ):
@@ -93,7 +93,7 @@ class TestGeminiLLM(unittest.TestCase):
         mock_llm.bind_tools.return_value = mock_bound
 
         with (
-            patch("app.llm.load_dotenv"),
+            patch("app.config.load_dotenv"),
             patch.dict(
                 os.environ,
                 {"GOOGLE_API_KEY": "fake-key-for-test", "GEMINI_MODEL": ""},
