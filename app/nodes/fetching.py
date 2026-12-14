@@ -1,8 +1,9 @@
 """Job fetching node integrating the Adzuna Jobs API tool."""
 
-import os
 import re
 from typing import Any, Optional
+
+from app.config import get_config_value
 
 from app.llm import (
     get_llm_with_tools,
@@ -154,7 +155,7 @@ def resolve_country_from_location(
                 if re.search(rf"\b{re.escape(keyword)}\b", loc_text):
                     return country_code, None
 
-    env_country = (os.getenv("ADZUNA_COUNTRY") or DEFAULT_COUNTRY).strip().lower()
+    env_country = (get_config_value("ADZUNA_COUNTRY", DEFAULT_COUNTRY) or DEFAULT_COUNTRY).strip().lower()
     fallback_country = (
         env_country if len(env_country) == 2 and env_country.isalpha() else DEFAULT_COUNTRY
     )

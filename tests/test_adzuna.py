@@ -252,6 +252,46 @@ class TestAdzunaTool(unittest.TestCase):
             self.assertEqual(result["postings"][0]["job_id"], "101")
             self.assertEqual(result["total_results"], 1)
 
+    def test_fetch_adzuna_jobs_reads_from_mocked_streamlit_secrets(self) -> None:
+        """fetch_adzuna_jobs() reads credentials from st.secrets when env vars are absent."""
+        import sys
+        import types
+
+        fake_st = types.SimpleNamespace(
+            secrets={
+                "ADZUNA_APP_ID": "st-id-999",
+                "ADZUNA_APP_KEY": "st-key-999",
+                "ADZUNA_COUNTRY": "us",
+            }
+        )
+        mock_response = MagicMock()
+        mock_response.json.return_value = {"count": 0, "results": []}
+        mock_response.raise_for_status.return_value = None
+
+        mock_client = MagicMock()
+        mock_client.__enter__.return_value = mock_client
+        mock_client.get.return_value = mock_response
+
+        with (
+            patch("app.config.load_dotenv"),
+            patch.dict(
+                os.environ,
+                {"ADZUNA_APP_ID": "", "ADZUNA_APP_KEY": "", "ADZUNA_COUNTRY": ""},
+                clear=False,
+            ),
+            patch.dict(sys.modules, {"streamlit": fake_st}),
+            patch("app.tools.adzuna.httpx.Client", return_value=mock_client),
+        ):
+            result = fetch_adzuna_jobs(role="Software Engineer")
+
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["country"], "us")
+        called_url = mock_client.get.call_args.args[0]
+        called_params = mock_client.get.call_args.kwargs["params"]
+        self.assertEqual(called_url, "https://api.adzuna.com/v1/api/jobs/us/search/1")
+        self.assertEqual(called_params["app_id"], "st-id-999")
+        self.assertEqual(called_params["app_key"], "st-key-999")
+
 
 if __name__ == "__main__":
     unittest.main()

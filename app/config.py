@@ -1,5 +1,6 @@
 """Shared configuration helper reading from environment variables and Streamlit secrets."""
 
+from collections.abc import Mapping
 import os
 from typing import Any, Optional
 
@@ -15,13 +16,19 @@ def _read_streamlit_secret(key: str) -> Optional[str]:
 
     try:
         secrets = getattr(st, "secrets", None)
-        if secrets is None or key not in secrets:
+        if secrets is None:
             return None
-        value: Any = secrets[key]
+        value: Any = None
+        if key in secrets:
+            value = secrets[key]
+        else:
+            for section in secrets.values():
+                if isinstance(section, Mapping) and key in section:
+                    value = section[key]
+                    break
+        if value is None:
+            return None
     except Exception:
-        return None
-
-    if value is None:
         return None
     cleaned = str(value).strip()
     return cleaned or None
