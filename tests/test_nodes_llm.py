@@ -126,7 +126,7 @@ class TestNodesLLMIntegration(unittest.TestCase):
             "app.nodes.intake.get_llm",
             side_effect=RuntimeError("API failure with secret_key_xyz"),
         ):
-            intake_result = intake_node({"raw_request": "Need a ML Engineer in Delhi"})
+            intake_result = intake_node({"raw_request": "Need an engineer"})
 
         self.assertFalse(intake_result["is_request_clear"])
         self.assertIsNone(intake_result["role"])
@@ -147,6 +147,119 @@ class TestNodesLLMIntegration(unittest.TestCase):
         self.assertEqual(planning_result["target_postings"], 20)
         self.assertEqual(len(planning_result["errors"]), 1)
         self.assertNotIn("secret_key_xyz", planning_result["errors"][0])
+
+    def test_intake_deterministic_fallback_on_quota_exhaustion(self) -> None:
+        """Clear requests extract role/location/seniority deterministically on quota exhaustion."""
+        quota_err = RuntimeError("429 RESOURCE_EXHAUSTED: You exceeded your current quota.")
+
+        with patch("app.nodes.intake.get_llm", side_effect=quota_err):
+            res1 = intake_node(
+                {
+                    "raw_request": (
+                        "Find recent Data Analyst job opportunities in Bangalore, India. "
+                        "Focus on entry-level and junior roles."
+                    )
+                }
+            )
+            res2 = intake_node({"raw_request": "Find Python Developer jobs in Mumbai"})
+            res3 = intake_node({"raw_request": "Senior Backend Engineer in Texas"})
+            res4 = intake_node(
+                {
+                    "raw_request": (
+                        "Entry-level Data Analyst jobs in Bangalore, India (hybrid, INR)"
+                    )
+                }
+            )
+
+        self.assertEqual(res1["role"], "Data Analyst")
+        self.assertEqual(res1["location"], "Bangalore, India")
+        self.assertEqual(res1["seniority"], "Entry-level / Junior")
+        self.assertTrue(res1["is_request_clear"])
+        self.assertTrue(any("quota exhausted" in e.lower() for e in res1["errors"]))
+
+        self.assertEqual(res2["role"], "Python Developer")
+        self.assertEqual(res2["location"], "Mumbai")
+        self.assertTrue(res2["is_request_clear"])
+
+        self.assertEqual(res3["role"], "Backend Engineer")
+        self.assertEqual(res3["location"], "Texas")
+        self.assertEqual(res3["seniority"], "Senior")
+        self.assertTrue(res3["is_request_clear"])
+
+        self.assertEqual(res4["role"], "Data Analyst")
+        self.assertEqual(res4["location"], "Bangalore, India")
+        self.assertEqual(res4["seniority"], "Entry-level")
+        self.assertEqual(res4["work_mode"], "hybrid")
+        self.assertEqual(res4["currency"], "INR")
+        self.assertTrue(res4["is_request_clear"])
+
+    def test_intake_fallback_still_flags_missing_or_generic_fields(self) -> None:
+        """Fallback does not mark missing role, missing location, or generic role clear."""
+        quota_err = RuntimeError("429 RESOURCE_EXHAUSTED: You exceeded your current quota.")
+
+        with patch("app.nodes.intake.get_llm", side_effect=quota_err):
+            missing_role = intake_node({"raw_request": "We are hiring in Mumbai"})
+            missing_loc = intake_node({"raw_request": "Need a Data Engineer"})
+            generic_role = intake_node({"raw_request": "Find Engineer jobs in Texas."})
+
+        self.assertIsNone(missing_role["role"])
+        self.assertEqual(missing_role["location"], "Mumbai")
+        self.assertFalse(missing_role["is_request_clear"])
+
+        self.assertEqual(missing_loc["role"], "Data Engineer")
+        self.assertIsNone(missing_loc["location"])
+        self.assertFalse(missing_loc["is_request_clear"])
+
+        self.assertIsNone(generic_role["role"])
+        self.assertEqual(generic_role["location"], "Texas")
+        self.assertFalse(generic_role["is_request_clear"])
+
+    def test_engineering_ambiguous_vs_specific_roles_and_resume(self) -> None:
+        """Generic 'engineering' triggers clarification; specific roles are clear."""
+        from langgraph.checkpoint.memory import MemorySaver
+        from langgraph.types import Command
+        from app.graph import build_graph, build_thread_config
+
+        quota_err = RuntimeError("429 RESOURCE_EXHAUSTED: You exceeded your current quota.")
+        with patch("app.nodes.intake.get_llm", side_effect=quota_err):
+            eng_res = intake_node({"raw_request": "Find engineering jobs in Texas"})
+            sw_res = intake_node({"raw_request": "Find Software Engineer jobs in Texas"})
+            mech_res = intake_node({"raw_request": "Find Mechanical Engineer jobs in Texas"})
+            da_res = intake_node({"raw_request": "Find Data Analyst jobs in Bangalore"})
+
+        self.assertIsNone(eng_res["role"])
+        self.assertEqual(eng_res["location"], "Texas")
+        self.assertFalse(eng_res["is_request_clear"])
+
+        self.assertEqual(sw_res["role"], "Software Engineer")
+        self.assertEqual(sw_res["location"], "Texas")
+        self.assertTrue(sw_res["is_request_clear"])
+
+        self.assertEqual(mech_res["role"], "Mechanical Engineer")
+        self.assertEqual(mech_res["location"], "Texas")
+        self.assertTrue(mech_res["is_request_clear"])
+
+        self.assertEqual(da_res["role"], "Data Analyst")
+        self.assertEqual(da_res["location"], "Bangalore")
+        self.assertTrue(da_res["is_request_clear"])
+
+        # End-to-end interrupt + Command(resume=...) on the same thread_id
+        graph = build_graph(checkpointer=MemorySaver())
+        cfg = build_thread_config("test-engineering-interrupt")
+        with (
+            patch("app.nodes.intake.get_llm", side_effect=quota_err),
+            patch("app.nodes.fetching.fetch_adzuna_jobs", return_value={"status": "ok", "postings": [], "error": None}),
+        ):
+            paused = graph.invoke({"raw_request": "Find engineering jobs in Texas"}, config=cfg)
+            self.assertIn("__interrupt__", paused)
+            resumed = graph.invoke(
+                Command(resume={"role": "Civil Engineer"}),
+                config=build_thread_config("test-engineering-interrupt"),
+            )
+
+        self.assertEqual(resumed["role"], "Civil Engineer")
+        self.assertEqual(resumed["location"], "Texas")
+        self.assertTrue(resumed["is_request_clear"])
 
 
 if __name__ == "__main__":

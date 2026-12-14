@@ -4,7 +4,12 @@ import os
 import re
 from typing import Any, Optional
 
-from app.llm import get_llm_with_tools
+from app.llm import (
+    get_llm_with_tools,
+    has_quota_exhausted,
+    invoke_with_retry,
+    is_quota_exhausted_error,
+)
 from app.state import JobPosting, TalentMarketScoutState
 from app.tools.adzuna import MAX_RESULTS_PER_PAGE, fetch_adzuna_jobs, search_adzuna_jobs
 
@@ -264,7 +269,8 @@ def _plan_tool_calls_with_llm(
             "Use the exact parameters provided without inventing locations or roles:\n"
             + "\n".join(query_lines)
         )
-        ai_msg = llm_with_tools.invoke(
+        ai_msg = invoke_with_retry(
+            llm_with_tools,
             [
                 (
                     "system",
@@ -272,9 +278,11 @@ def _plan_tool_calls_with_llm(
                     "for the requested queries.",
                 ),
                 ("human", prompt),
-            ]
+            ],
         )
     except Exception as exc:
+        if is_quota_exhausted_error(exc):
+            return [], f"Tool-calling LLM skipped (quota exhausted: {type(exc).__name__}); using direct Adzuna fallback."
         return [], f"Tool-calling LLM unavailable ({type(exc).__name__}); using direct Adzuna fallback."
 
     raw_tool_calls = getattr(ai_msg, "tool_calls", None)
@@ -369,11 +377,21 @@ def fetching_node(state: TalentMarketScoutState) -> dict[str, Any]:
     had_api_error = False
     new_postings_count = 0
 
-    tool_calls, tool_plan_note = _plan_tool_calls_with_llm(
-        queries=queries,
-        results_per_page=results_per_page,
-        country=country,
-    )
+    if retry_count > 1:
+        tool_calls = []
+        tool_plan_note = (
+            f"Fetching retry {retry_count}/{MAX_FETCH_RETRIES}: skipped Gemini tool "
+            "re-planning to conserve quota."
+        )
+    elif has_quota_exhausted(errors):
+        tool_calls = []
+        tool_plan_note = "Fetching skipped Gemini tool planning (quota exhausted)."
+    else:
+        tool_calls, tool_plan_note = _plan_tool_calls_with_llm(
+            queries=queries,
+            results_per_page=results_per_page,
+            country=country,
+        )
     used_llm_tool_calls = bool(tool_calls)
     if tool_plan_note:
         run_notes.append(tool_plan_note)

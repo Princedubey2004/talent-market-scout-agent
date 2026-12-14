@@ -398,9 +398,121 @@ class TestAnalysisNode(unittest.TestCase):
 
         self.assertEqual(len(result["errors"]), 1)
         self.assertNotIn("secret_key_999", result["errors"][0])
-        self.assertEqual(result["skills_analysis"]["top_items"], [])
+        top_skills = {item["skill"] for item in result["skills_analysis"]["top_items"]}
+        self.assertEqual(top_skills, {"Python", "SQL"})
+        self.assertEqual(result["skills_analysis"]["confidence"], "low")
         self.assertEqual(result["demand_analysis"]["postings_count"], 1)
         self.assertEqual(result["top_employers"][0]["company"], "Acme")
+
+    def test_deterministic_skills_fallback_on_quota_exhaustion(self) -> None:
+        """Quota exhaustion triggers deterministic alias/boundary extraction with low confidence."""
+        postings = [
+            {
+                "job_id": "1",
+                "title": "Senior Data Scientist",
+                "description": "Python, TensorFlow, PyTorch, Machine Learning, SQL, Postgres, PostgreSQL.",
+            },
+            {
+                "job_id": "2",
+                "title": "BI Analyst",
+                "description": "PowerBI, Tableau, MS Excel, MySQL, AWS, Azure.",
+            },
+            {
+                "job_id": "3",
+                "title": "Fullstack Engineer",
+                "description": "JavaScript, TypeScript, ReactJS, Next.js, Node.js, MongoDB, Docker, k8s, Git.",
+            },
+            {
+                "job_id": "4",
+                "title": "Java Engineer",
+                "description": "Core Java microservices with SQL.",
+            },
+        ]
+        with patch("app.nodes.analysis.get_llm") as mock_get_llm:
+            result = analysis_node(
+                {
+                    "unique_postings": postings,
+                    "errors": ["Intake LLM error (quota exhausted: RuntimeError)."],
+                }
+            )
+
+        mock_get_llm.assert_not_called()
+        skills = result["skills_analysis"]
+        self.assertEqual(skills["confidence"], "low")
+        top_items = {item["skill"]: item["count"] for item in skills["top_items"]}
+
+        # Aliases merged and counted at most once per posting
+        self.assertEqual(top_items["PostgreSQL"], 1)
+        self.assertEqual(top_items["Power BI"], 1)
+        self.assertEqual(top_items["Excel"], 1)
+        self.assertEqual(top_items["React"], 1)
+        self.assertEqual(top_items["Kubernetes"], 1)
+        self.assertEqual(top_items["SQL"], 2)
+
+        # Word boundary: Java only matched posting 4, not posting 3's JavaScript
+        self.assertEqual(top_items["Java"], 1)
+        self.assertEqual(top_items["JavaScript"], 1)
+
+        # Other required skills present
+        for expected in (
+            "Python",
+            "TypeScript",
+            "Next.js",
+            "Node.js",
+            "MySQL",
+            "MongoDB",
+            "AWS",
+            "Azure",
+            "Docker",
+            "Git",
+            "Tableau",
+            "TensorFlow",
+            "PyTorch",
+            "Machine Learning",
+        ):
+            self.assertIn(expected, top_items, msg=f"Missing {expected}")
+
+    def test_deterministic_skills_empty_descriptions_never_fabricates(self) -> None:
+        """Empty descriptions produce zero skills without fabrication."""
+        postings = [
+            {"job_id": "1", "title": "Engineer", "description": ""},
+            {"job_id": "2", "title": "Analyst", "description": None},
+        ]
+        with patch("app.nodes.analysis.get_llm", side_effect=RuntimeError("offline")):
+            result = analysis_node({"unique_postings": postings})
+
+        self.assertEqual(result["skills_analysis"]["top_items"], [])
+        self.assertEqual(result["skills_analysis"]["postings_count"], 0)
+        self.assertEqual(result["skills_analysis"]["confidence"], "low")
+
+    def test_explicit_and_ambiguous_salary_period_detection(self) -> None:
+        """Recognizes annual, monthly, and hourly indicators; treats conflicts as unknown."""
+        postings = [
+            {"job_id": "1", "title": "Dev", "description": "$120,000 per year", "salary_min": 120000, "salary_max": 120000, "salary_currency": "USD"},
+            {"job_id": "2", "title": "Dev", "description": "Paid annually", "salary_min": 130000, "salary_max": 130000, "salary_currency": "USD"},
+            {"job_id": "3", "title": "Dev", "description": "$140,000/yr p.a.", "salary_min": 140000, "salary_max": 140000, "salary_currency": "USD"},
+            {"job_id": "4", "title": "Dev", "description": "$8,000/mo", "salary_min": 8000, "salary_max": 8000, "salary_currency": "USD"},
+            {"job_id": "5", "title": "Dev", "description": "$9,000 monthly /month", "salary_min": 9000, "salary_max": 9000, "salary_currency": "USD"},
+            {"job_id": "6", "title": "Dev", "description": "$60/hr", "salary_min": 60, "salary_max": 60, "salary_currency": "USD"},
+            {"job_id": "7", "title": "Dev", "description": "$70 per hour", "salary_min": 70, "salary_max": 70, "salary_currency": "USD"},
+            {"job_id": "8", "title": "Dev", "description": "Hourly or yearly depending on contract", "salary_min": 100, "salary_max": 100, "salary_currency": "USD"},
+        ]
+        mock_llm = _mock_skill_llm([BatchSkillExtraction(items=[])])
+        with patch("app.nodes.analysis.get_llm", return_value=mock_llm):
+            result = analysis_node({"unique_postings": postings})
+
+        groups = {
+            (g["currency"], g["salary_period"]): g
+            for g in result["salary_analysis"]["salary_groups"]
+        }
+        self.assertEqual(groups[("USD", "yearly")]["sample_size"], 3)
+        self.assertEqual(groups[("USD", "yearly")]["median_salary"], 130000.0)
+        self.assertEqual(groups[("USD", "monthly")]["sample_size"], 2)
+        self.assertEqual(groups[("USD", "monthly")]["median_salary"], 8500.0)
+        self.assertEqual(groups[("USD", "hourly")]["sample_size"], 2)
+        self.assertEqual(groups[("USD", "hourly")]["median_salary"], 65.0)
+        self.assertEqual(groups[("USD", "unknown")]["sample_size"], 1)
+        self.assertTrue(any("100.0%" in n for n in result["salary_analysis"]["notes"]))
 
 
 if __name__ == "__main__":

@@ -5,7 +5,12 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.llm import get_llm
+from app.llm import (
+    get_llm,
+    has_quota_exhausted,
+    invoke_with_retry,
+    is_quota_exhausted_error,
+)
 from app.state import TalentMarketScoutState
 
 logger = logging.getLogger(__name__)
@@ -65,7 +70,7 @@ def planning_node(state: TalentMarketScoutState) -> dict[str, Any]:
     run_notes = list(state.get("run_notes") or [])
     errors = list(state.get("errors") or [])
 
-    if role:
+    if role and not has_quota_exhausted(errors):
         try:
             llm = get_llm()
             structured_llm = llm.with_structured_output(SearchPlanOutput)
@@ -74,11 +79,12 @@ def planning_node(state: TalentMarketScoutState) -> dict[str, Any]:
                 f"Location: {search_location or 'Not specified'}\n"
                 f"Seniority: {seniority or 'Not specified'}"
             )
-            plan = structured_llm.invoke(
+            plan = invoke_with_retry(
+                structured_llm,
                 [
                     ("system", PLANNING_SYSTEM_PROMPT),
                     ("human", prompt),
-                ]
+                ],
             )
             if isinstance(plan, SearchPlanOutput):
                 cleaned_titles = [
@@ -94,9 +100,14 @@ def planning_node(state: TalentMarketScoutState) -> dict[str, Any]:
                     f"Planning node generated {len(search_titles)} search title(s) using Gemini."
                 )
         except Exception as exc:
-            safe_err = f"Planning LLM error ({type(exc).__name__}): using fallback search plan."
+            if is_quota_exhausted_error(exc):
+                safe_err = f"Planning LLM error (quota exhausted: {type(exc).__name__}): using fallback search plan."
+            else:
+                safe_err = f"Planning LLM error ({type(exc).__name__}): using fallback search plan."
             logger.warning(safe_err)
             errors.append(safe_err)
+    elif role:
+        run_notes.append("Planning node skipped Gemini (quota exhausted); using fallback search plan.")
     else:
         run_notes.append("Planning node skipped LLM: no target role provided.")
 

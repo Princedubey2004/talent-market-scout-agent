@@ -1,72 +1,62 @@
 # Talent Market Scout Brief: Data Analyst (Bangalore, India)
 
 ## Executive Summary
-The Bangalore market for entry-level and junior Data Analysts shows steady demand with 25 total postings analyzed, 20% of which were published in the last 14 days. Hiring is distributed across multinational enterprises and tech firms including ADM, Solera, Brillio, and Expedia Group. While foundational skills like Power BI and SQL remain standard, employers are increasingly seeking competencies in Generative AI, Microsoft Fabric, and rapid prototyping. Transparent compensation data is completely absent across all postings, requiring proactive compensation benchmarking.
+Analyzed 20 unique job posting(s) for Data Analyst in Bangalore, India (3 recent). Salary disclosure rate is 40.0%.
 
 ## Market Demand
-- **Total Unique Postings:** 25
-- **Recent Postings:** 5
-- **Demand Summary:** Analyzed 25 unique postings; 5 of 25 with timestamps were posted in the last 14 days.
+- **Total Unique Postings:** 20
+- **Recent Postings:** 3
+- **Demand Summary:** Analyzed 20 unique postings; 3 of 20 with timestamps were posted in the last 14 days.
 
 ## Salary Analysis
-- **Salary Disclosure Rate:** 0.0%
-- No valid salary data disclosed in the collected postings.
+- **Salary Disclosure Rate:** 40.0%
+- **INR (unknown, n=8):** Min 550,000.00 | P25 862,500.00 | Median 1,150,000.00 | Mean 1,281,250.00 | P75 1,362,500.00 | Max 3,000,000.00
 
 ## Most Demanded Skills
-- **Power BI**: 3 postings (12.0%)
-- **SQL**: 2 postings (8.0%)
-- **Generative AI**: 2 postings (8.0%)
-- **rapid prototyping**: 2 postings (8.0%)
-- **data science**: 2 postings (8.0%)
-- **Microsoft Fabric**: 2 postings (8.0%)
-- **forecasting**: 1 postings (4.0%)
-- **Python**: 1 postings (4.0%)
-- **inventory planning**: 1 postings (4.0%)
-- **pricing optimization**: 1 postings (4.0%)
-- **machine learning algorithms**: 1 postings (4.0%)
-- **agentic AI**: 1 postings (4.0%)
-- **AI agents**: 1 postings (4.0%)
-- **AI**: 1 postings (4.0%)
-- **SmartStream**: 1 postings (4.0%)
-- **Product Analytics**: 1 postings (4.0%)
-- **scripting**: 1 postings (4.0%)
-- **threat intelligence**: 1 postings (4.0%)
-- **collection**: 1 postings (4.0%)
-- **analysis**: 1 postings (4.0%)
+- **SQL**: 5 postings (25.0%)
+- **Python**: 3 postings (15.0%)
+- **Power BI**: 2 postings (10.0%)
+- **AI**: 2 postings (10.0%)
+- **Machine Learning**: 2 postings (10.0%)
+- **Excel**: 2 postings (10.0%)
+- **PostgreSQL**: 1 postings (5.0%)
 
 ## Top Employers
-- **ADM**: 2 postings (8.0%)
-- **Solera**: 2 postings (8.0%)
-- **Brillio**: 2 postings (8.0%)
-- **Tredence Inc**: 1 postings (4.0%)
-- **Skan AI**: 1 postings (4.0%)
-- **IMI Process Automation**: 1 postings (4.0%)
-- **CommerceIQ**: 1 postings (4.0%)
-- **Smartstream Limited**: 1 postings (4.0%)
-- **Expedia Group**: 1 postings (4.0%)
-- **ZeroFOX**: 1 postings (4.0%)
+- **Multi Recruit**: 2 postings (10.0%)
+- **Wissen Technology**: 2 postings (10.0%)
+- **Rentomojo**: 1 postings (5.0%)
+- **GreedyGame**: 1 postings (5.0%)
+- **Smiths Detection**: 1 postings (5.0%)
+- **Eurofins GSC IT DC**: 1 postings (5.0%)
+- **Amicus Therapeutics**: 1 postings (5.0%)
+- **Amicus India**: 1 postings (5.0%)
+- **Namaste Credit**: 1 postings (5.0%)
+- **India’s first online school**: 1 postings (5.0%)
 
 ## Key Insights
-- **[Demand]** Analyzed 25 unique postings; 5 of 25 with timestamps were posted in the last 14 days. *(Confidence: high, n=25; Supported by 25 unique postings with strong data completeness (100%).)*
-- **[Skills]** Top in-demand skills across 25 postings: Power BI, SQL, Generative AI, rapid prototyping, data science. *(Confidence: medium, n=18; Supported by a moderate sample of 18 postings with extracted skills (72% completeness).)*
+- **[Demand]** Analyzed 20 unique postings; 3 of 20 with timestamps were posted in the last 14 days. *(Confidence: high, n=20; Supported by 20 unique postings with strong data completeness (100%).)*
+- **[Skills]** Top in-demand skills across 20 postings: SQL, Python, Power BI, AI, Machine Learning. *(Confidence: low, n=8; Deterministic keyword/alias matching only across 8 posting(s) (Gemini unavailable or quota exhausted); confidence kept low.)*
 
 ## Hiring Outlook
 - **Outlook:** Competitive
-- **Rationale:** Active recruiting across prominent tech employers with 20% recent posting velocity, combined with demand for emerging skills like Generative AI, creates a competitive hiring landscape.
+- **Rationale:** High demand across 20 postings and 10 active employers creates strong competition.
 
 ## Recommendations
-- Optimize candidate search by targeting specific titles including Junior Data Analyst, Entry Level Data Analyst, Associate Data Analyst, and Graduate Data Analyst.
-- Establish compensation ranges using external market benchmarks, as 0% of active postings in the market disclosed salary details.
-- Prioritize core technical evaluation in Power BI and SQL, while screening for value-add exposure to Generative AI, Microsoft Fabric, and rapid prototyping.
+- Job title targeting: Focus sourcing queries on Data Analyst based on the planned role variants.
+- Salary positioning: Benchmark offers around the observed median of 1,150,000.00 INR (unknown) across 8 disclosed posting(s).
+- Skills to prioritize: Screen candidates for SQL (5/20), Python (3/20), Power BI (2/20) as evidenced in collected postings.
 
 ## Assumptions and Limitations
-- No additional assumptions recorded.
+- Salary currency may be inferred from the Adzuna country code and is not independently verified per posting.
+- Salary figures with unknown pay periods were grouped separately and reported as disclosed without annualization.
 
 ### Run Notes
-- Intake parsed request using Gemini.
+- Intake used deterministic fallback parser after Gemini error.
 - Intake evaluated request (is_request_clear=True).
-- Planning node generated 4 search title(s) using Gemini.
-- Fetching attempt 1/2 (country=in): queried 3 search(es), fetched 25 new posting(s), 25 unique total.
-- Processed 25 posting(s) for skills across 1 batch(es) (max 200/batch).
-- Analysis node completed on 25 unique posting(s).
-- Reporting node generated final brief using Gemini.
+- Planning node skipped Gemini (quota exhausted); using fallback search plan.
+- Fetching skipped Gemini tool planning (quota exhausted).
+- Fetching attempt 1/2 (country=in): queried 1 search(es), fetched 20 new posting(s), 20 unique total.
+- Skills extraction skipped Gemini (quota exhausted); used deterministic keyword/alias matching.
+- Processed 20 posting(s) for skills across 1 batch(es) (max 200/batch).
+- Analysis node completed on 20 unique posting(s).
+- Reporting node used deterministic fallback (Gemini quota exhausted).

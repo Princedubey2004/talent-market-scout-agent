@@ -1,52 +1,42 @@
 {
-  "role": "Software Engineer",
+  "role": "Civil Engineer",
   "location": "Texas",
-  "summary": "The Texas market for Software Engineers shows active demand with 55.0% of analyzed postings published within the last 14 days. Leading hiring activity is driven by employers including IBM, DataAnnotation, and Housecall Pro. Compensation benchmarks reflect a median salary of $137,987.19 with a 75th percentile of $188,000.00 across disclosed postings, while requirements strongly feature AI, Machine Learning, cloud-native architecture, and back-end engineering capabilities.",
+  "summary": "Analyzed 20 unique job posting(s) for Civil Engineer in Texas (9 recent). Salary disclosure rate is 100.0%.",
   "total_postings": 20,
-  "recent_postings": 11,
+  "recent_postings": 9,
   "top_employers": [
     {
-      "company": "IBM",
-      "postings_count": 4,
-      "percentage": 20.0
+      "company": "Jobot",
+      "postings_count": 6,
+      "percentage": 30.0
     },
     {
-      "company": "DataAnnotation",
-      "postings_count": 4,
-      "percentage": 20.0
+      "company": "Liberty Personnel Services, Inc",
+      "postings_count": 5,
+      "percentage": 25.0
     },
     {
-      "company": "Housecall Pro",
+      "company": "Holt Group",
       "postings_count": 3,
       "percentage": 15.0
     },
     {
-      "company": "SpaceX",
+      "company": "Cherokee Federal",
       "postings_count": 2,
       "percentage": 10.0
     },
     {
-      "company": "Judge Group, Inc.",
+      "company": "Gpac",
       "postings_count": 2,
       "percentage": 10.0
     },
     {
-      "company": "Levi, Ray & Shoup",
-      "postings_count": 2,
-      "percentage": 10.0
-    },
-    {
-      "company": "Powell Industries",
+      "company": "Luxus",
       "postings_count": 1,
       "percentage": 5.0
     },
     {
-      "company": "Jobot",
-      "postings_count": 1,
-      "percentage": 5.0
-    },
-    {
-      "company": "Actalent",
+      "company": "Apex Systems",
       "postings_count": 1,
       "percentage": 5.0
     }
@@ -54,75 +44,61 @@
   "salary_analysis": {
     "currency": "USD",
     "salary_period": "unknown",
-    "sample_size": 17,
-    "min_salary": 79206.89,
-    "max_salary": 230000.0,
-    "median_salary": 137987.19,
-    "mean_salary": 145618.7,
-    "p25_salary": 99906.93,
-    "p75_salary": 188000.0,
+    "sample_size": 14,
+    "min_salary": 64000.0,
+    "max_salary": 189891.52,
+    "median_salary": 111071.04,
+    "mean_salary": 108365.73,
+    "p25_salary": 103469.31,
+    "p75_salary": 119250.0,
     "salary_disclosure_percentage": 100.0,
     "salary_groups": [
       {
         "currency": "USD",
         "salary_period": "unknown",
-        "sample_size": 17,
-        "min_salary": 79206.89,
-        "max_salary": 230000.0,
-        "median_salary": 137987.19,
-        "mean_salary": 145618.7,
-        "p25_salary": 99906.93,
-        "p75_salary": 188000.0
-      },
-      {
-        "currency": "USD",
-        "salary_period": "hourly",
-        "sample_size": 2,
-        "min_salary": 116843.59,
-        "max_salary": 254390.25,
-        "median_salary": 185616.92,
-        "mean_salary": 185616.92,
-        "p25_salary": 151230.26,
-        "p75_salary": 220003.58
+        "sample_size": 14,
+        "min_salary": 64000.0,
+        "max_salary": 189891.52,
+        "median_salary": 111071.04,
+        "mean_salary": 108365.73,
+        "p25_salary": 103469.31,
+        "p75_salary": 119250.0
       },
       {
         "currency": "USD",
         "salary_period": "yearly",
-        "sample_size": 1,
-        "min_salary": 135000.0,
-        "max_salary": 135000.0,
-        "median_salary": 135000.0,
-        "mean_salary": 135000.0,
-        "p25_salary": 135000.0,
-        "p75_salary": 135000.0
+        "sample_size": 6,
+        "min_salary": 97500.0,
+        "max_salary": 125000.0,
+        "median_salary": 120000.0,
+        "mean_salary": 115416.67,
+        "p25_salary": 107500.0,
+        "p75_salary": 125000.0
       }
     ],
     "notes": [
       "Salary disclosure rate: 100.0% (20/20 postings).",
-      "Grouped salaries into 3 independent currency/period distributions without currency conversion or period mixing; primary fields reflect the largest group."
+      "Grouped salaries into 2 independent currency/period distributions without currency conversion or period mixing; primary fields reflect the largest group."
     ]
   },
   "skills_analysis": {
     "category": "skills",
-    "summary": "Top in-demand skills across 20 postings: AI, cloud-native, collaboration, back-end, Machine Learning.",
+    "summary": "Top in-demand skills across 20 postings: AI, Excel.",
     "key_findings": [
-      "AI: 4 postings (20.0%)",
-      "cloud-native: 4 postings (20.0%)",
-      "collaboration: 4 postings (20.0%)",
-      "back-end: 4 postings (20.0%)",
-      "Machine Learning: 4 postings (20.0%)"
+      "AI: 1 postings (5.0%)",
+      "Excel: 1 postings (5.0%)"
     ],
-    "postings_count": 15,
-    "confidence": "medium",
-    "confidence_reason": "Supported by a moderate sample of 15 postings with extracted skills (75% completeness)."
+    "postings_count": 2,
+    "confidence": "low",
+    "confidence_reason": "Deterministic keyword/alias matching only across 2 posting(s) (Gemini unavailable or quota exhausted); confidence kept low."
   },
   "insights": [
     {
       "category": "demand",
-      "summary": "Analyzed 20 unique postings; 11 of 20 with timestamps were posted in the last 14 days.",
+      "summary": "Analyzed 20 unique postings; 9 of 20 with timestamps were posted in the last 14 days.",
       "key_findings": [
         "Total unique postings analyzed: 20.",
-        "11 of 20 dated postings (55.0%) were published within the last 14 days."
+        "9 of 20 dated postings (45.0%) were published within the last 14 days."
       ],
       "postings_count": 20,
       "confidence": "high",
@@ -130,38 +106,37 @@
     },
     {
       "category": "skills",
-      "summary": "Top in-demand skills across 20 postings: AI, cloud-native, collaboration, back-end, Machine Learning.",
+      "summary": "Top in-demand skills across 20 postings: AI, Excel.",
       "key_findings": [
-        "AI: 4 postings (20.0%)",
-        "cloud-native: 4 postings (20.0%)",
-        "collaboration: 4 postings (20.0%)",
-        "back-end: 4 postings (20.0%)",
-        "Machine Learning: 4 postings (20.0%)"
+        "AI: 1 postings (5.0%)",
+        "Excel: 1 postings (5.0%)"
       ],
-      "postings_count": 15,
-      "confidence": "medium",
-      "confidence_reason": "Supported by a moderate sample of 15 postings with extracted skills (75% completeness)."
+      "postings_count": 2,
+      "confidence": "low",
+      "confidence_reason": "Deterministic keyword/alias matching only across 2 posting(s) (Gemini unavailable or quota exhausted); confidence kept low."
     }
   ],
   "recommendations": [
-    "Target candidates using prevalent titles such as Software Engineer, Software Engineer II, Mid-Level Software Engineer, and Software Developer II to maximize pipeline reach.",
-    "Position compensation competitively around the median of $137,987.19 to $188,000.00 (p75) to effectively compete against employers like IBM, DataAnnotation, and SpaceX.",
-    "Prioritize core proficiencies in AI, Machine Learning, cloud-native architectures, DevOps, and back-end development in candidate screening criteria."
+    "Job title targeting: Focus sourcing queries on Civil Engineer based on the planned role variants.",
+    "Salary positioning: Benchmark offers around the observed median of 111,071.04 USD (unknown) across 14 disclosed posting(s).",
+    "Skills to prioritize: Screen candidates for AI (1/20), Excel (1/20) as evidenced in collected postings."
   ],
   "hiring_outlook": "Competitive",
-  "hiring_outlook_reason": "High recent posting momentum (55% published in the last 14 days) and direct hiring competition from major brands like IBM, DataAnnotation, and SpaceX make talent acquisition competitive.",
+  "hiring_outlook_reason": "High demand across 20 postings and 7 active employers creates strong competition.",
   "assumptions": [
     "Salary currency may be inferred from the Adzuna country code and is not independently verified per posting.",
     "Salary figures with unknown pay periods were grouped separately and reported as disclosed without annualization."
   ],
   "run_notes": [
-    "Intake parsed request using Gemini.",
+    "Intake used deterministic fallback parser after Gemini error.",
     "Intake evaluated request (is_request_clear=False).",
     "Clarification completed with 3 question(s) (is_request_clear=True).",
-    "Planning node generated 4 search title(s) using Gemini.",
+    "Planning node skipped Gemini (quota exhausted); using fallback search plan.",
+    "Fetching skipped Gemini tool planning (quota exhausted).",
     "Fetching attempt 1/2 (country=us): queried 1 search(es), fetched 20 new posting(s), 20 unique total.",
+    "Skills extraction skipped Gemini (quota exhausted); used deterministic keyword/alias matching.",
     "Processed 20 posting(s) for skills across 1 batch(es) (max 200/batch).",
     "Analysis node completed on 20 unique posting(s).",
-    "Reporting node generated final brief using Gemini."
+    "Reporting node used deterministic fallback (Gemini quota exhausted)."
   ]
 }

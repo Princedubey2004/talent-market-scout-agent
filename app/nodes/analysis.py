@@ -9,7 +9,12 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field
 
-from app.llm import get_llm
+from app.llm import (
+    get_llm,
+    has_quota_exhausted,
+    invoke_with_retry,
+    is_quota_exhausted_error,
+)
 from app.state import (
     JobPosting,
     MarketInsight,
@@ -24,7 +29,7 @@ MAX_BATCH_SIZE = 200
 MAX_DESCRIPTION_CHARS = 500
 RECENT_DAYS_WINDOW = 14
 TOP_EMPLOYERS_LIMIT = 10
-TOP_SKILLS_LIMIT = 20
+TOP_SKILLS_LIMIT = 30
 
 # Canonical skill normalization map for merging common variants.
 SKILL_ALIASES: dict[str, str] = {
@@ -76,6 +81,15 @@ SKILL_ALIASES: dict[str, str] = {
     "terraform": "Terraform",
     "redis": "Redis",
     "kafka": "Kafka",
+    "java": "Java",
+    "excel": "Excel",
+    "microsoft excel": "Excel",
+    "ms excel": "Excel",
+    "power bi": "Power BI",
+    "powerbi": "Power BI",
+    "tableau": "Tableau",
+    "tensorflow": "TensorFlow",
+    "pytorch": "PyTorch",
 }
 
 REVERSE_ALIASES: dict[str, list[str]] = {}
@@ -223,18 +237,27 @@ def _compute_demand_analysis(
     )
 
 
+_HOURLY_PERIOD_RE = re.compile(r"(?:\bper\s+hour\b|\bhourly\b|/(?:hr|hour)\b)")
+_MONTHLY_PERIOD_RE = re.compile(r"(?:\bper\s+month\b|\bmonthly\b|/(?:mo|month)\b)")
+_YEARLY_PERIOD_RE = re.compile(
+    r"(?:\bper\s+year\b|\bper\s+annum\b|\bannually\b|\bannual\b|\byearly\b|"
+    r"\blpa\b|\bp\.a\.?(?=\W|$)|/(?:yr|year)\b)"
+)
+
+
 def _detect_salary_period(posting: JobPosting) -> str:
-    """Detect pay period only when explicitly indicated in posting text."""
+    """Detect pay period only when explicitly and unambiguously indicated in posting text."""
     text = f"{posting.get('title') or ''} {posting.get('description') or ''}".lower()
-    if any(tok in text for tok in ("per hour", "/hr", "/hour", "hourly")):
-        return "hourly"
-    if any(tok in text for tok in ("per month", "/mo", "/month", "monthly")):
-        return "monthly"
-    if any(
-        tok in text
-        for tok in ("per annum", "per year", "/yr", "/year", "annual", "yearly", "lpa")
-    ):
-        return "yearly"
+    matched: list[str] = []
+    if _HOURLY_PERIOD_RE.search(text):
+        matched.append("hourly")
+    if _MONTHLY_PERIOD_RE.search(text):
+        matched.append("monthly")
+    if _YEARLY_PERIOD_RE.search(text):
+        matched.append("yearly")
+
+    if len(matched) == 1:
+        return matched[0]
     return "unknown"
 
 
@@ -453,8 +476,25 @@ def _has_evidence_in_posting(raw_skill: str, canonical: str, posting_text_lower:
     return False
 
 
+def _extract_skills_deterministically(posting_text_lower: str) -> list[str]:
+    """Extract verified canonical skills from posting text using alias matching."""
+    if not posting_text_lower:
+        return []
+    found: list[str] = []
+    seen_canonical: set[str] = set()
+    for alias, canonical in SKILL_ALIASES.items():
+        if canonical in seen_canonical:
+            continue
+        pattern = rf"(?<![a-z0-9_]){re.escape(alias)}(?![a-z0-9_])"
+        if re.search(pattern, posting_text_lower):
+            seen_canonical.add(canonical)
+            found.append(canonical)
+    return found
+
+
 def _compute_skills_analysis(
     postings: list[JobPosting],
+    quota_already_exhausted: bool = False,
 ) -> tuple[MarketInsight, list[str], list[str]]:
     """Extract and aggregate skills across batches of up to 200 postings."""
     total = len(postings)
@@ -480,6 +520,8 @@ def _compute_skills_analysis(
     skill_counts: Counter[str] = Counter()
     postings_with_skills = 0
     num_batches = math.ceil(total / MAX_BATCH_SIZE)
+    llm_succeeded_any_batch = False
+    used_deterministic_fallback = False
 
     for batch_idx in range(num_batches):
         start = batch_idx * MAX_BATCH_SIZE
@@ -492,36 +534,63 @@ def _compute_skills_analysis(
             batch_payload.append({"posting_index": idx, "title": title, "description": desc})
 
         extracted_map: dict[int, list[str]] = {}
-        try:
-            llm = get_llm()
-            structured_llm = llm.with_structured_output(BatchSkillExtraction)
-            prompt_lines = [
-                f"[{item['posting_index']}] Title: {item['title']} | Description: {item['description']}"
-                for item in batch_payload
-            ]
-            result = structured_llm.invoke(
-                [
-                    ("system", SKILL_EXTRACTION_SYSTEM_PROMPT),
-                    ("human", "\n".join(prompt_lines)),
+        batch_used_fallback = False
+        if quota_already_exhausted:
+            batch_used_fallback = True
+            used_deterministic_fallback = True
+            if batch_idx == 0:
+                run_notes.append(
+                    "Skills extraction skipped Gemini (quota exhausted); "
+                    "used deterministic keyword/alias matching."
+                )
+        else:
+            try:
+                llm = get_llm()
+                structured_llm = llm.with_structured_output(BatchSkillExtraction)
+                prompt_lines = [
+                    f"[{item['posting_index']}] Title: {item['title']} | Description: {item['description']}"
+                    for item in batch_payload
                 ]
-            )
-            if isinstance(result, BatchSkillExtraction):
-                for entry in result.items:
-                    extracted_map[entry.posting_index] = list(entry.skills or [])
-        except Exception as exc:
-            safe_err = (
-                f"Skills extraction LLM error in batch {batch_idx + 1}/{num_batches} "
-                f"({type(exc).__name__})."
-            )
-            logger.warning(safe_err)
-            errors.append(safe_err)
+                result = invoke_with_retry(
+                    structured_llm,
+                    [
+                        ("system", SKILL_EXTRACTION_SYSTEM_PROMPT),
+                        ("human", "\n".join(prompt_lines)),
+                    ],
+                )
+                if isinstance(result, BatchSkillExtraction):
+                    llm_succeeded_any_batch = True
+                    for entry in result.items:
+                        extracted_map[entry.posting_index] = list(entry.skills or [])
+                else:
+                    batch_used_fallback = True
+                    used_deterministic_fallback = True
+            except Exception as exc:
+                batch_used_fallback = True
+                used_deterministic_fallback = True
+                if is_quota_exhausted_error(exc):
+                    quota_already_exhausted = True
+                    safe_err = (
+                        f"Skills extraction LLM error (quota exhausted: {type(exc).__name__}) "
+                        f"in batch {batch_idx + 1}/{num_batches}; used deterministic fallback."
+                    )
+                else:
+                    safe_err = (
+                        f"Skills extraction LLM error in batch {batch_idx + 1}/{num_batches} "
+                        f"({type(exc).__name__}); used deterministic fallback."
+                    )
+                logger.warning(safe_err)
+                errors.append(safe_err)
 
         for idx, posting in enumerate(batch):
-            raw_skills = list(posting.get("skills") or [])
-            raw_skills.extend(extracted_map.get(idx, []))
             posting_text = (
                 f"{posting.get('title') or ''} {posting.get('description') or ''}"
             ).lower()
+            raw_skills = list(posting.get("skills") or [])
+            if batch_used_fallback:
+                raw_skills.extend(_extract_skills_deterministically(posting_text))
+            else:
+                raw_skills.extend(extracted_map.get(idx, []))
 
             seen_for_posting: set[str] = set()
             for raw_skill in raw_skills:
@@ -553,11 +622,18 @@ def _compute_skills_analysis(
     ]
 
     completeness = postings_with_skills / total
-    conf, reason = _assign_confidence(
-        postings_with_skills,
-        completeness_ratio=completeness,
-        context_label="postings with extracted skills",
-    )
+    if used_deterministic_fallback and not llm_succeeded_any_batch:
+        conf = "low"
+        reason = (
+            f"Deterministic keyword/alias matching only across {postings_with_skills} "
+            "posting(s) (Gemini unavailable or quota exhausted); confidence kept low."
+        )
+    else:
+        conf, reason = _assign_confidence(
+            postings_with_skills,
+            completeness_ratio=completeness,
+            context_label="postings with extracted skills",
+        )
 
     if top_items:
         top_names = ", ".join(item["skill"] for item in top_items[:5])
@@ -647,7 +723,10 @@ def analysis_node(state: TalentMarketScoutState) -> dict[str, Any]:
 
     demand_analysis = _compute_demand_analysis(postings)
     salary_analysis, salary_assumptions = _compute_salary_analysis(postings)
-    skills_analysis, skill_notes, skill_errors = _compute_skills_analysis(postings)
+    skills_analysis, skill_notes, skill_errors = _compute_skills_analysis(
+        postings,
+        quota_already_exhausted=has_quota_exhausted(errors),
+    )
     top_employers, employer_notes = _compute_top_employers(postings)
 
     for note in salary_assumptions:

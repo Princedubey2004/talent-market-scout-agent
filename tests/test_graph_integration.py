@@ -321,6 +321,54 @@ class TestGraphEndToEndIntegration(unittest.TestCase):
         self.assertIn("No valid salary data disclosed", result["report_markdown"])
         json.dumps(result["report_json"])
 
+    def test_engineering_in_texas_interrupts_before_fetching_and_resumes_same_thread(self) -> None:
+        """'Find engineering jobs in Texas.' pauses at interrupt() under quota exhaustion and resumes."""
+        graph = build_graph(checkpointer=MemorySaver())
+        quota_err = RuntimeError("429 RESOURCE_EXHAUSTED: You exceeded your current quota.")
+        postings = _sample_postings(3)
+        for p in postings:
+            p["title"] = "Civil Engineer"
+            p["location"] = "Austin, Texas"
+            p["salary_currency"] = "USD"
+
+        thread_id = "e2e-engineering-texas"
+        cfg = build_thread_config(thread_id)
+
+        with (
+            patch("app.nodes.intake.get_llm", side_effect=quota_err),
+            patch("app.nodes.planning.get_llm", side_effect=quota_err),
+            patch("app.nodes.fetching.get_llm_with_tools", side_effect=quota_err),
+            patch("app.nodes.analysis.get_llm", side_effect=quota_err),
+            patch("app.nodes.reporting.get_llm", side_effect=quota_err),
+            patch(
+                "app.nodes.fetching.fetch_adzuna_jobs",
+                return_value={"status": "ok", "postings": postings, "error": None},
+            ) as mock_fetch,
+        ):
+            paused = graph.invoke(
+                {"raw_request": "Find engineering jobs in Texas."},
+                config=cfg,
+            )
+            self.assertIn("__interrupt__", paused)
+            mock_fetch.assert_not_called()
+
+            snapshot = graph.get_state(cfg)
+            self.assertIsNone(snapshot.values.get("role"))
+            self.assertEqual(snapshot.values.get("location"), "Texas")
+            self.assertFalse(snapshot.values.get("is_request_clear"))
+
+            resumed = graph.invoke(
+                Command(resume={"role": "Civil Engineer"}),
+                config=build_thread_config(thread_id),
+            )
+            self.assertGreaterEqual(mock_fetch.call_count, 1)
+
+        self.assertEqual(resumed["role"], "Civil Engineer")
+        self.assertEqual(resumed["location"], "Texas")
+        self.assertTrue(resumed["is_request_clear"])
+        self.assertEqual(len(resumed["unique_postings"]), 3)
+        self.assertIn("## Executive Summary", resumed["report_markdown"])
+
 
 if __name__ == "__main__":
     unittest.main()

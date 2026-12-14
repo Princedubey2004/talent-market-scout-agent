@@ -1,16 +1,13 @@
 {
   "is_request_clear": true,
   "clarification_attempts": 1,
-  "role": "Software Engineer",
+  "role": "Civil Engineer",
   "location": "Texas",
-  "seniority": "Mid-level",
-  "work_mode": "Any",
+  "seniority": "Entry-level/Junior",
+  "work_mode": "Onsite",
   "currency": null,
   "search_titles": [
-    "Software Engineer",
-    "Software Engineer II",
-    "Mid-Level Software Engineer",
-    "Software Developer II"
+    "Civil Engineer"
   ],
   "total_fetched": 20,
   "unique_postings_count": 20,
@@ -22,14 +19,18 @@
     "Salary figures with unknown pay periods were grouped separately and reported as disclosed without annualization."
   ],
   "run_notes": [
-    "Intake parsed request using Gemini.",
+    "Intake used deterministic fallback parser after Gemini error.",
     "Intake evaluated request (is_request_clear=False).",
     "Clarification completed with 3 question(s) (is_request_clear=True).",
-    "Planning node generated 4 search title(s) using Gemini.",
+    "Planning node skipped Gemini (quota exhausted); using fallback search plan.",
+    "Fetching skipped Gemini tool planning (quota exhausted).",
     "Fetching attempt 1/2 (country=us): queried 1 search(es), fetched 20 new posting(s), 20 unique total.",
+    "Skills extraction skipped Gemini (quota exhausted); used deterministic keyword/alias matching.",
     "Processed 20 posting(s) for skills across 1 batch(es) (max 200/batch).",
     "Analysis node completed on 20 unique posting(s).",
-    "Reporting node generated final brief using Gemini."
+    "Reporting node used deterministic fallback (Gemini quota exhausted)."
   ],
-  "errors": []
+  "errors": [
+    "Gemini quota exhausted during intake; deterministic fallback was used across intake, planning, fetching, skills extraction, and reporting."
+  ]
 }

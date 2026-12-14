@@ -1,0 +1,35 @@
+{
+  "is_request_clear": true,
+  "clarification_attempts": 1,
+  "role": "Software Engineer",
+  "location": "Texas",
+  "seniority": "Mid-level",
+  "work_mode": "Any",
+  "currency": null,
+  "search_titles": [
+    "Software Engineer",
+    "Software Engineer II",
+    "Mid-Level Software Engineer",
+    "Software Developer II"
+  ],
+  "total_fetched": 20,
+  "unique_postings_count": 20,
+  "retry_count": 1,
+  "search_complete": true,
+  "hiring_outlook": "Competitive",
+  "assumptions": [
+    "Salary currency may be inferred from the Adzuna country code and is not independently verified per posting.",
+    "Salary figures with unknown pay periods were grouped separately and reported as disclosed without annualization."
+  ],
+  "run_notes": [
+    "Intake parsed request using Gemini.",
+    "Intake evaluated request (is_request_clear=False).",
+    "Clarification completed with 3 question(s) (is_request_clear=True).",
+    "Planning node generated 4 search title(s) using Gemini.",
+    "Fetching attempt 1/2 (country=us): queried 1 search(es), fetched 20 new posting(s), 20 unique total.",
+    "Processed 20 posting(s) for skills across 1 batch(es) (max 200/batch).",
+    "Analysis node completed on 20 unique posting(s).",
+    "Reporting node generated final brief using Gemini."
+  ],
+  "errors": []
+}

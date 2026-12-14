@@ -1,15 +1,96 @@
-"""Gemini LLM configuration and tool-binding helpers."""
+"""Gemini LLM configuration, tool-binding, and rate-limit retry helpers."""
 
+import logging
 import os
-from typing import Any, Optional, Sequence
+import time
+from typing import Any, Callable, Optional, Sequence
 
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from app.tools.adzuna import search_adzuna_jobs
 
+logger = logging.getLogger(__name__)
+
 DEFAULT_GEMINI_MODEL = "gemini-3.7-flash"
 DEFAULT_TEMPERATURE = 0.2
+DEFAULT_MAX_RATE_LIMIT_RETRIES = 2
+DEFAULT_BACKOFF_BASE_SECONDS = 1.0
+
+_QUOTA_EXHAUSTED_MARKERS = (
+    "exceeded your current quota",
+    "quota exhausted",
+    "daily limit",
+    "billing",
+    "insufficient quota",
+    "resource_exhausted",
+)
+
+_RATE_LIMIT_MARKERS = (
+    "429",
+    "rate limit",
+    "too many requests",
+    "ratelimit",
+)
+
+
+def is_quota_exhausted_error(exc: Exception) -> bool:
+    """Return True when an exception indicates exhausted Gemini quota."""
+    msg = str(exc).lower()
+    name = type(exc).__name__.lower()
+    if "quota" in name:
+        return True
+    return any(marker in msg for marker in _QUOTA_EXHAUSTED_MARKERS)
+
+
+def is_rate_limit_error(exc: Exception) -> bool:
+    """Return True for transient 429 rate-limit errors (excluding hard quota exhaustion)."""
+    if is_quota_exhausted_error(exc):
+        return False
+    msg = str(exc).lower()
+    name = type(exc).__name__.lower()
+    return "ratelimit" in name or any(marker in msg for marker in _RATE_LIMIT_MARKERS)
+
+
+def has_quota_exhausted(errors: Optional[Sequence[str]]) -> bool:
+    """Return True if prior run errors already indicate Gemini quota exhaustion."""
+    if not errors:
+        return False
+    return any("quota exhausted" in str(err).lower() for err in errors)
+
+
+def invoke_with_retry(
+    runnable: Any,
+    messages: Any,
+    max_retries: int = DEFAULT_MAX_RATE_LIMIT_RETRIES,
+    base_delay: float = DEFAULT_BACKOFF_BASE_SECONDS,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> Any:
+    """Invoke a LangChain runnable with exponential backoff on transient 429 errors.
+
+    Does not retry when quota is exhausted or on non-rate-limit errors.
+    """
+    attempt = 0
+    while True:
+        try:
+            return runnable.invoke(messages)
+        except Exception as exc:
+            if is_quota_exhausted_error(exc):
+                logger.warning("Gemini quota exhausted (%s); skipping retries.", type(exc).__name__)
+                raise
+            if is_rate_limit_error(exc) and attempt < max_retries:
+                delay = base_delay * (2**attempt)
+                logger.warning(
+                    "Gemini rate limit hit (%s); retrying in %.1fs (attempt %d/%d).",
+                    type(exc).__name__,
+                    delay,
+                    attempt + 1,
+                    max_retries,
+                )
+                sleep_fn(delay)
+                attempt += 1
+                continue
+            raise
 
 
 def get_llm(

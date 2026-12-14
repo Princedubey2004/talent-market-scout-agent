@@ -7,25 +7,29 @@
   "work_mode": null,
   "currency": null,
   "search_titles": [
-    "Junior Data Analyst",
-    "Entry Level Data Analyst",
-    "Associate Data Analyst",
-    "Graduate Data Analyst"
+    "Data Analyst"
   ],
-  "total_fetched": 25,
-  "unique_postings_count": 25,
+  "total_fetched": 20,
+  "unique_postings_count": 20,
   "retry_count": 1,
   "search_complete": true,
   "hiring_outlook": "Competitive",
-  "assumptions": [],
-  "run_notes": [
-    "Intake parsed request using Gemini.",
-    "Intake evaluated request (is_request_clear=True).",
-    "Planning node generated 4 search title(s) using Gemini.",
-    "Fetching attempt 1/2 (country=in): queried 3 search(es), fetched 25 new posting(s), 25 unique total.",
-    "Processed 25 posting(s) for skills across 1 batch(es) (max 200/batch).",
-    "Analysis node completed on 25 unique posting(s).",
-    "Reporting node generated final brief using Gemini."
+  "assumptions": [
+    "Salary currency may be inferred from the Adzuna country code and is not independently verified per posting.",
+    "Salary figures with unknown pay periods were grouped separately and reported as disclosed without annualization."
   ],
-  "errors": []
+  "run_notes": [
+    "Intake used deterministic fallback parser after Gemini error.",
+    "Intake evaluated request (is_request_clear=True).",
+    "Planning node skipped Gemini (quota exhausted); using fallback search plan.",
+    "Fetching skipped Gemini tool planning (quota exhausted).",
+    "Fetching attempt 1/2 (country=in): queried 1 search(es), fetched 20 new posting(s), 20 unique total.",
+    "Skills extraction skipped Gemini (quota exhausted); used deterministic keyword/alias matching.",
+    "Processed 20 posting(s) for skills across 1 batch(es) (max 200/batch).",
+    "Analysis node completed on 20 unique posting(s).",
+    "Reporting node used deterministic fallback (Gemini quota exhausted)."
+  ],
+  "errors": [
+    "Gemini quota exhausted during intake; deterministic fallback was used across intake, planning, fetching, skills extraction, and reporting."
+  ]
 }

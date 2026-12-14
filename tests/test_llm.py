@@ -108,6 +108,55 @@ class TestGeminiLLM(unittest.TestCase):
         self.assertIs(result, mock_bound)
         mock_llm.bind_tools.assert_called_once_with([search_adzuna_jobs])
 
+    def test_invoke_with_retry_exponential_backoff_on_429(self) -> None:
+        """Transient 429 errors retry with exponential backoff (1s, 2s) and succeed."""
+        from app.llm import invoke_with_retry
+
+        mock_runnable = MagicMock()
+        mock_runnable.invoke.side_effect = [
+            RuntimeError("HTTP 429 rate limit exceeded"),
+            RuntimeError("Too Many Requests (429)"),
+            "success_response",
+        ]
+        sleep_calls: list[float] = []
+
+        result = invoke_with_retry(
+            mock_runnable,
+            [("human", "hello")],
+            max_retries=2,
+            base_delay=1.0,
+            sleep_fn=sleep_calls.append,
+        )
+
+        self.assertEqual(result, "success_response")
+        self.assertEqual(sleep_calls, [1.0, 2.0])
+        self.assertEqual(mock_runnable.invoke.call_count, 3)
+
+    def test_invoke_with_retry_stops_immediately_on_quota_exhausted(self) -> None:
+        """Quota exhaustion does not retry repeatedly or sleep."""
+        from app.llm import has_quota_exhausted, invoke_with_retry
+
+        mock_runnable = MagicMock()
+        mock_runnable.invoke.side_effect = RuntimeError(
+            "429 RESOURCE_EXHAUSTED: You exceeded your current quota."
+        )
+        sleep_calls: list[float] = []
+
+        with self.assertRaises(RuntimeError):
+            invoke_with_retry(
+                mock_runnable,
+                [("human", "hello")],
+                max_retries=2,
+                base_delay=1.0,
+                sleep_fn=sleep_calls.append,
+            )
+
+        self.assertEqual(mock_runnable.invoke.call_count, 1)
+        self.assertEqual(sleep_calls, [])
+        self.assertTrue(
+            has_quota_exhausted(["Planning LLM error (quota exhausted: RuntimeError)."])
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

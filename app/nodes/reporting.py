@@ -6,7 +6,12 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from app.llm import get_llm
+from app.llm import (
+    get_llm,
+    has_quota_exhausted,
+    invoke_with_retry,
+    is_quota_exhausted_error,
+)
 from app.schemas.report import (
     ConfidenceLevel,
     HiringOutlook,
@@ -430,57 +435,71 @@ def reporting_node(state: TalentMarketScoutState) -> dict[str, Any]:
     final_brief = fallback_brief
     used_fallback = False
 
-    try:
-        llm = get_llm()
-        structured_llm = llm.with_structured_output(MarketBriefModel)
-        context_payload = {
-            "role": role,
-            "location": location,
-            "total_postings": total_postings,
-            "recent_postings": recent_postings,
-            "search_titles": search_titles,
-            "top_employers": top_employers,
-            "salary_analysis": salary_model.model_dump(mode="json"),
-            "skills_analysis": skills_insight.model_dump(mode="json") if skills_insight else None,
-            "top_skills": list(skills_data.get("top_items") or [])[:10],
-            "demand_insight": demand_insight.model_dump(mode="json"),
-            "assumptions": assumptions,
-        }
-        llm_result = structured_llm.invoke(
-            [
-                ("system", REPORTING_SYSTEM_PROMPT),
-                ("human", json.dumps(context_payload, ensure_ascii=False)),
-            ]
-        )
-        validated_llm = MarketBriefModel.model_validate(
-            llm_result.model_dump() if isinstance(llm_result, MarketBriefModel) else llm_result
-        )
-        run_notes.append("Reporting node generated final brief using Gemini.")
-        final_brief = MarketBriefModel(
-            role=role,
-            location=location,
-            summary=validated_llm.summary,
-            total_postings=total_postings,
-            recent_postings=recent_postings,
-            top_employers=top_employers,
-            salary_analysis=salary_model,
-            skills_analysis=skills_insight,
-            insights=grounded_insights,
-            recommendations=validated_llm.recommendations or det_recommendations,
-            hiring_outlook=validated_llm.hiring_outlook,
-            hiring_outlook_reason=validated_llm.hiring_outlook_reason,
-            assumptions=assumptions,
-            run_notes=run_notes,
-        )
-    except (ValidationError, Exception) as exc:
+    if total_postings == 0 or has_quota_exhausted(errors):
         used_fallback = True
-        safe_err = f"Reporting LLM fallback triggered ({type(exc).__name__})."
-        logger.warning(safe_err)
-        errors.append(safe_err)
-        run_notes.append(
-            "Reporting node used deterministic fallback brief from existing analysis data."
+        reason_note = (
+            "Reporting node used deterministic brief (0 postings fetched)."
+            if total_postings == 0
+            else "Reporting node used deterministic fallback (Gemini quota exhausted)."
         )
+        run_notes.append(reason_note)
         final_brief = fallback_brief.model_copy(update={"run_notes": run_notes})
+    else:
+        try:
+            llm = get_llm()
+            structured_llm = llm.with_structured_output(MarketBriefModel)
+            context_payload = {
+                "role": role,
+                "location": location,
+                "total_postings": total_postings,
+                "recent_postings": recent_postings,
+                "search_titles": search_titles,
+                "top_employers": top_employers,
+                "salary_analysis": salary_model.model_dump(mode="json"),
+                "skills_analysis": skills_insight.model_dump(mode="json") if skills_insight else None,
+                "top_skills": list(skills_data.get("top_items") or [])[:10],
+                "demand_insight": demand_insight.model_dump(mode="json"),
+                "assumptions": assumptions,
+            }
+            llm_result = invoke_with_retry(
+                structured_llm,
+                [
+                    ("system", REPORTING_SYSTEM_PROMPT),
+                    ("human", json.dumps(context_payload, ensure_ascii=False)),
+                ],
+            )
+            validated_llm = MarketBriefModel.model_validate(
+                llm_result.model_dump() if isinstance(llm_result, MarketBriefModel) else llm_result
+            )
+            run_notes.append("Reporting node generated final brief using Gemini.")
+            final_brief = MarketBriefModel(
+                role=role,
+                location=location,
+                summary=validated_llm.summary,
+                total_postings=total_postings,
+                recent_postings=recent_postings,
+                top_employers=top_employers,
+                salary_analysis=salary_model,
+                skills_analysis=skills_insight,
+                insights=grounded_insights,
+                recommendations=validated_llm.recommendations or det_recommendations,
+                hiring_outlook=validated_llm.hiring_outlook,
+                hiring_outlook_reason=validated_llm.hiring_outlook_reason,
+                assumptions=assumptions,
+                run_notes=run_notes,
+            )
+        except (ValidationError, Exception) as exc:
+            used_fallback = True
+            if is_quota_exhausted_error(exc):
+                safe_err = f"Reporting LLM fallback triggered (quota exhausted: {type(exc).__name__})."
+            else:
+                safe_err = f"Reporting LLM fallback triggered ({type(exc).__name__})."
+            logger.warning(safe_err)
+            errors.append(safe_err)
+            run_notes.append(
+                "Reporting node used deterministic fallback brief from existing analysis data."
+            )
+            final_brief = fallback_brief.model_copy(update={"run_notes": run_notes})
 
     if not used_fallback:
         final_brief = final_brief.model_copy(update={"run_notes": run_notes})

@@ -302,6 +302,30 @@ class TestFetchingNode(unittest.TestCase):
             any("malformed tool calls" in n for n in result["run_notes"])
         )
 
+    def test_fetching_retry_skips_gemini_tool_planning(self) -> None:
+        """On retry (retry_count > 1), fetching_node skips Gemini to save quota."""
+        with (
+            patch("app.nodes.fetching.get_llm_with_tools") as mock_get_tools,
+            patch(
+                "app.nodes.fetching.fetch_adzuna_jobs",
+                return_value={"status": "ok", "postings": [], "error": None},
+            ),
+        ):
+            result = fetching_node(
+                {
+                    "search_titles": ["Senior ML Engineer"],
+                    "search_location": "Austin, Texas",
+                    "target_postings": 20,
+                    "retry_count": 1,
+                }
+            )
+
+        mock_get_tools.assert_not_called()
+        self.assertEqual(result["retry_count"], 2)
+        self.assertTrue(
+            any("skipped Gemini tool re-planning" in n for n in result["run_notes"])
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

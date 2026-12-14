@@ -89,12 +89,20 @@ def _init_session_state() -> None:
         st.session_state["error_message"] = None
 
 
+def _clear_clarification_widget_keys() -> None:
+    """Remove stale clarification widget keys before starting a new run."""
+    for key in list(st.session_state.keys()):
+        if str(key).startswith("clarify_q_"):
+            del st.session_state[key]
+
+
 def _reset_session() -> None:
     """Clear current research session state."""
     st.session_state["thread_config"] = None
     st.session_state["graph_result"] = None
     st.session_state["pending_questions"] = []
     st.session_state["error_message"] = None
+    _clear_clarification_widget_keys()
 
 
 def _render_sidebar() -> tuple[str, str, str, int]:
@@ -326,6 +334,7 @@ def render_app() -> None:
             st.session_state["pending_questions"] = []
             st.session_state["graph_result"] = None
             st.session_state["error_message"] = None
+            _clear_clarification_widget_keys()
 
             try:
                 with st.spinner("Running talent market research..."):

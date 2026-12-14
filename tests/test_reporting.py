@@ -239,6 +239,27 @@ class TestReportingNode(unittest.TestCase):
         self.assertEqual(low_vol_res["market_brief"]["insights"][0]["confidence"], "low")
         self.assertEqual(low_vol_res["market_brief"]["insights"][0]["postings_count"], 3)
 
+    def test_reporting_skips_gemini_on_zero_postings_or_quota_exhausted(self) -> None:
+        """reporting_node skips Gemini when 0 postings or prior quota exhaustion."""
+        with patch("app.nodes.reporting.get_llm") as mock_get_llm:
+            zero_res = reporting_node(
+                {
+                    "role": "ML Engineer",
+                    "location": "Pune",
+                    "demand_analysis": {"metrics": {"total_postings": 0}},
+                }
+            )
+            quota_res = reporting_node(
+                {
+                    **_sample_analysis_state(),
+                    "errors": ["Planning LLM error (quota exhausted: RuntimeError)."],
+                }
+            )
+
+        mock_get_llm.assert_not_called()
+        self.assertEqual(zero_res["hiring_outlook"], "Hard to fill")
+        self.assertEqual(quota_res["hiring_outlook"], "Competitive")
+
 
 if __name__ == "__main__":
     unittest.main()

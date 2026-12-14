@@ -1,133 +1,151 @@
 {
   "role": "Data Analyst",
   "location": "Bangalore, India",
-  "summary": "The Bangalore market for entry-level and junior Data Analysts shows steady demand with 25 total postings analyzed, 20% of which were published in the last 14 days. Hiring is distributed across multinational enterprises and tech firms including ADM, Solera, Brillio, and Expedia Group. While foundational skills like Power BI and SQL remain standard, employers are increasingly seeking competencies in Generative AI, Microsoft Fabric, and rapid prototyping. Transparent compensation data is completely absent across all postings, requiring proactive compensation benchmarking.",
-  "total_postings": 25,
-  "recent_postings": 5,
+  "summary": "Analyzed 20 unique job posting(s) for Data Analyst in Bangalore, India (3 recent). Salary disclosure rate is 40.0%.",
+  "total_postings": 20,
+  "recent_postings": 3,
   "top_employers": [
     {
-      "company": "ADM",
+      "company": "Multi Recruit",
       "postings_count": 2,
-      "percentage": 8.0
+      "percentage": 10.0
     },
     {
-      "company": "Solera",
+      "company": "Wissen Technology",
       "postings_count": 2,
-      "percentage": 8.0
+      "percentage": 10.0
     },
     {
-      "company": "Brillio",
-      "postings_count": 2,
-      "percentage": 8.0
-    },
-    {
-      "company": "Tredence Inc",
+      "company": "Rentomojo",
       "postings_count": 1,
-      "percentage": 4.0
+      "percentage": 5.0
     },
     {
-      "company": "Skan AI",
+      "company": "GreedyGame",
       "postings_count": 1,
-      "percentage": 4.0
+      "percentage": 5.0
     },
     {
-      "company": "IMI Process Automation",
+      "company": "Smiths Detection",
       "postings_count": 1,
-      "percentage": 4.0
+      "percentage": 5.0
     },
     {
-      "company": "CommerceIQ",
+      "company": "Eurofins GSC IT DC",
       "postings_count": 1,
-      "percentage": 4.0
+      "percentage": 5.0
     },
     {
-      "company": "Smartstream Limited",
+      "company": "Amicus Therapeutics",
       "postings_count": 1,
-      "percentage": 4.0
+      "percentage": 5.0
     },
     {
-      "company": "Expedia Group",
+      "company": "Amicus India",
       "postings_count": 1,
-      "percentage": 4.0
+      "percentage": 5.0
     },
     {
-      "company": "ZeroFOX",
+      "company": "Namaste Credit",
       "postings_count": 1,
-      "percentage": 4.0
+      "percentage": 5.0
+    },
+    {
+      "company": "India’s first online school",
+      "postings_count": 1,
+      "percentage": 5.0
     }
   ],
   "salary_analysis": {
-    "currency": null,
+    "currency": "INR",
     "salary_period": "unknown",
-    "sample_size": 0,
-    "min_salary": null,
-    "max_salary": null,
-    "median_salary": null,
-    "mean_salary": null,
-    "p25_salary": null,
-    "p75_salary": null,
-    "salary_disclosure_percentage": 0.0,
-    "salary_groups": [],
+    "sample_size": 8,
+    "min_salary": 550000.0,
+    "max_salary": 3000000.0,
+    "median_salary": 1150000.0,
+    "mean_salary": 1281250.0,
+    "p25_salary": 862500.0,
+    "p75_salary": 1362500.0,
+    "salary_disclosure_percentage": 40.0,
+    "salary_groups": [
+      {
+        "currency": "INR",
+        "salary_period": "unknown",
+        "sample_size": 8,
+        "min_salary": 550000.0,
+        "max_salary": 3000000.0,
+        "median_salary": 1150000.0,
+        "mean_salary": 1281250.0,
+        "p25_salary": 862500.0,
+        "p75_salary": 1362500.0
+      }
+    ],
     "notes": [
-      "No valid salary data disclosed in the collected postings."
+      "Excluded 1 posting(s) with invalid or inconsistent salary values.",
+      "Salary disclosure rate: 40.0% (8/20 postings)."
     ]
   },
   "skills_analysis": {
     "category": "skills",
-    "summary": "Top in-demand skills across 25 postings: Power BI, SQL, Generative AI, rapid prototyping, data science.",
+    "summary": "Top in-demand skills across 20 postings: SQL, Python, Power BI, AI, Machine Learning.",
     "key_findings": [
-      "Power BI: 3 postings (12.0%)",
-      "SQL: 2 postings (8.0%)",
-      "Generative AI: 2 postings (8.0%)",
-      "rapid prototyping: 2 postings (8.0%)",
-      "data science: 2 postings (8.0%)"
+      "SQL: 5 postings (25.0%)",
+      "Python: 3 postings (15.0%)",
+      "Power BI: 2 postings (10.0%)",
+      "AI: 2 postings (10.0%)",
+      "Machine Learning: 2 postings (10.0%)"
     ],
-    "postings_count": 18,
-    "confidence": "medium",
-    "confidence_reason": "Supported by a moderate sample of 18 postings with extracted skills (72% completeness)."
+    "postings_count": 8,
+    "confidence": "low",
+    "confidence_reason": "Deterministic keyword/alias matching only across 8 posting(s) (Gemini unavailable or quota exhausted); confidence kept low."
   },
   "insights": [
     {
       "category": "demand",
-      "summary": "Analyzed 25 unique postings; 5 of 25 with timestamps were posted in the last 14 days.",
+      "summary": "Analyzed 20 unique postings; 3 of 20 with timestamps were posted in the last 14 days.",
       "key_findings": [
-        "Total unique postings analyzed: 25.",
-        "5 of 25 dated postings (20.0%) were published within the last 14 days."
+        "Total unique postings analyzed: 20.",
+        "3 of 20 dated postings (15.0%) were published within the last 14 days."
       ],
-      "postings_count": 25,
+      "postings_count": 20,
       "confidence": "high",
-      "confidence_reason": "Supported by 25 unique postings with strong data completeness (100%)."
+      "confidence_reason": "Supported by 20 unique postings with strong data completeness (100%)."
     },
     {
       "category": "skills",
-      "summary": "Top in-demand skills across 25 postings: Power BI, SQL, Generative AI, rapid prototyping, data science.",
+      "summary": "Top in-demand skills across 20 postings: SQL, Python, Power BI, AI, Machine Learning.",
       "key_findings": [
-        "Power BI: 3 postings (12.0%)",
-        "SQL: 2 postings (8.0%)",
-        "Generative AI: 2 postings (8.0%)",
-        "rapid prototyping: 2 postings (8.0%)",
-        "data science: 2 postings (8.0%)"
+        "SQL: 5 postings (25.0%)",
+        "Python: 3 postings (15.0%)",
+        "Power BI: 2 postings (10.0%)",
+        "AI: 2 postings (10.0%)",
+        "Machine Learning: 2 postings (10.0%)"
       ],
-      "postings_count": 18,
-      "confidence": "medium",
-      "confidence_reason": "Supported by a moderate sample of 18 postings with extracted skills (72% completeness)."
+      "postings_count": 8,
+      "confidence": "low",
+      "confidence_reason": "Deterministic keyword/alias matching only across 8 posting(s) (Gemini unavailable or quota exhausted); confidence kept low."
     }
   ],
   "recommendations": [
-    "Optimize candidate search by targeting specific titles including Junior Data Analyst, Entry Level Data Analyst, Associate Data Analyst, and Graduate Data Analyst.",
-    "Establish compensation ranges using external market benchmarks, as 0% of active postings in the market disclosed salary details.",
-    "Prioritize core technical evaluation in Power BI and SQL, while screening for value-add exposure to Generative AI, Microsoft Fabric, and rapid prototyping."
+    "Job title targeting: Focus sourcing queries on Data Analyst based on the planned role variants.",
+    "Salary positioning: Benchmark offers around the observed median of 1,150,000.00 INR (unknown) across 8 disclosed posting(s).",
+    "Skills to prioritize: Screen candidates for SQL (5/20), Python (3/20), Power BI (2/20) as evidenced in collected postings."
   ],
   "hiring_outlook": "Competitive",
-  "hiring_outlook_reason": "Active recruiting across prominent tech employers with 20% recent posting velocity, combined with demand for emerging skills like Generative AI, creates a competitive hiring landscape.",
-  "assumptions": [],
+  "hiring_outlook_reason": "High demand across 20 postings and 10 active employers creates strong competition.",
+  "assumptions": [
+    "Salary currency may be inferred from the Adzuna country code and is not independently verified per posting.",
+    "Salary figures with unknown pay periods were grouped separately and reported as disclosed without annualization."
+  ],
   "run_notes": [
-    "Intake parsed request using Gemini.",
+    "Intake used deterministic fallback parser after Gemini error.",
     "Intake evaluated request (is_request_clear=True).",
-    "Planning node generated 4 search title(s) using Gemini.",
-    "Fetching attempt 1/2 (country=in): queried 3 search(es), fetched 25 new posting(s), 25 unique total.",
-    "Processed 25 posting(s) for skills across 1 batch(es) (max 200/batch).",
-    "Analysis node completed on 25 unique posting(s).",
-    "Reporting node generated final brief using Gemini."
+    "Planning node skipped Gemini (quota exhausted); using fallback search plan.",
+    "Fetching skipped Gemini tool planning (quota exhausted).",
+    "Fetching attempt 1/2 (country=in): queried 1 search(es), fetched 20 new posting(s), 20 unique total.",
+    "Skills extraction skipped Gemini (quota exhausted); used deterministic keyword/alias matching.",
+    "Processed 20 posting(s) for skills across 1 batch(es) (max 200/batch).",
+    "Analysis node completed on 20 unique posting(s).",
+    "Reporting node used deterministic fallback (Gemini quota exhausted)."
   ]
 }
