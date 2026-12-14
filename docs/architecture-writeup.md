@@ -32,10 +32,10 @@ The Adzuna Jobs API (`https://api.adzuna.com/v1/api/jobs/{country}/search/{page}
 
 ## 7. Testing and Sample Runs
 
-The full suite (`python -m unittest discover -s tests -v`) passes **73 tests** using mocked Gemini and Adzuna responses (zero live API calls in tests). Two live end-to-end sample runs are recorded under `samples/` (both using deterministic fallback due to Gemini quota exhaustion during the live runs, paired with live Adzuna results):
+The full suite (`python -m unittest discover -s tests -v`) passes **78 tests** using mocked Gemini and Adzuna responses (zero live API calls in tests). Two live end-to-end sample runs are recorded under `samples/`:
 
-- **Clear Request (`samples/clear_request/`):** *"Find recent Data Analyst job opportunities in Bangalore, India. Focus on entry-level and junior roles."* — skipped clarification, fetched **20 unique** postings (`in`), `3` recent, `40.0%` salary disclosure, `Hiring Outlook: Competitive`.
-- **Ambiguous Request (`samples/ambiguous_request/`):** *"Find engineering jobs in Texas."* — triggered `interrupt()` with 3 questions, resumed on the same `thread_id` (`Civil Engineer`, `Entry-level/Junior`, `Onsite`), fetched **20 unique** postings (`us`), `Hiring Outlook: Competitive`.
+- **Clear Request (`samples/clear_request/`):** *"Find recent Data Analyst job opportunities in Bangalore, India. Focus on entry-level and junior roles."* — skipped clarification, Gemini handled intake and planning, fetched **25 unique** postings (`in`), `5` recent, `0.0%` salary disclosure, `Hiring Outlook: Competitive`, with deterministic fallback for skills extraction and reporting due to Gemini quota exhaustion.
+- **Ambiguous Request (`samples/ambiguous_request/`):** *"Find engineering jobs in Texas."* — triggered `interrupt()` with 3 questions, resumed on the same `thread_id` (`Civil Engineer`, `Entry-level / Junior`, `Onsite`), fetched **20 unique** postings (`us`), `Hiring Outlook: Competitive`, with deterministic fallback due to Gemini quota exhaustion.
 
 ## 8. Limitations and Future Improvements
 

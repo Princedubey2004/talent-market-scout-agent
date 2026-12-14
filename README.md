@@ -2,6 +2,12 @@
 
 AI engineering assessment project for **Joveo**.
 
+## Live Demo
+
+**[Open Talent Market Scout](https://talent-market-scout-agent-gp4g3vjxx8rlbwbbktixz.streamlit.app/)**
+
+Enter a hiring request, answer clarification questions when needed, and generate a structured market research report with live job demand, salary benchmarks, in-demand skills, and hiring outlook.
+
 ## Overview & Key Features
 
 Talent Market Scout Agent is an AI-powered talent market research assistant built with LangGraph, LangChain, Gemini (`gemini-3.7-flash`), the Adzuna Jobs API, Pydantic, and Streamlit.
@@ -126,14 +132,14 @@ When a hiring request is missing `role` or `location`, or uses an overly broad t
 python -m unittest discover -s tests -v
 ```
 
-All **73** unit and integration tests use mocked Gemini and Adzuna responses and make zero live API calls.
+All **78** unit and integration tests use mocked Gemini and Adzuna responses and make zero live API calls.
 
 ## Sample Runs
 
-Two live end-to-end sample runs are included under `samples/` (in both recorded live runs, Gemini quota was exhausted and the deterministic fallback path produced the validated reports from live Adzuna postings):
+Two live end-to-end sample runs are included under `samples/`:
 
-- **[`samples/clear_request/`](samples/clear_request/README.md):** *"Find recent Data Analyst job opportunities in Bangalore, India. Focus on entry-level and junior roles."* (**20** unique postings, **3** recent, **40.0%** salary disclosure, `Competitive`; deterministic fallback used due to Gemini quota exhaustion).
-- **[`samples/ambiguous_request/`](samples/ambiguous_request/README.md):** *"Find engineering jobs in Texas."* (demonstrates `interrupt()` with 3 questions and `Command(resume=...)` with `Civil Engineer`, `Entry-level/Junior`, `Onsite`; **20** unique postings, `Competitive`; deterministic fallback used due to Gemini quota exhaustion).
+- **[`samples/clear_request/`](samples/clear_request/README.md):** *"Find recent Data Analyst job opportunities in Bangalore, India. Focus on entry-level and junior roles."* (**25** unique postings, **5** recent, **0.0%** salary disclosure, `Competitive`; Gemini handled intake and planning, while deterministic fallback handled skills extraction and reporting due to Gemini quota exhaustion).
+- **[`samples/ambiguous_request/`](samples/ambiguous_request/README.md):** *"Find engineering jobs in Texas."* (demonstrates `interrupt()` with 3 questions and same-thread `Command(resume=...)` with `Civil Engineer`, `Entry-level / Junior`, `Onsite`; **20** unique postings, `Competitive`; deterministic fallback used due to Gemini quota exhaustion).
 
 ## Limitations & Known Issues
 

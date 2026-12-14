@@ -13,7 +13,7 @@
    - `"What work mode is preferred (onsite, hybrid, or remote)?"`
 3. The workflow resumed on the **same `thread_id`** using `Command(resume=...)` with:
    - `role`: `Civil Engineer`
-   - `seniority`: `Entry-level/Junior`
+   - `seniority`: `Entry-level / Junior`
    - `work_mode`: `Onsite`
 4. `fetching_node` resolved `Texas` to Adzuna US (`us`) and fetched **20** unique postings (`9` recent within 14 days, `100.0%` salary disclosure across 2 independent groups: `USD (unknown, n=14)` and `USD (yearly, n=6)`).
 5. `analysis_node` and `reporting_node` produced the final validated brief (`Hiring Outlook: Competitive`, deterministic fallback used due to Gemini quota exhaustion).
