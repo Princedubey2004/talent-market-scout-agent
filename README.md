@@ -4,7 +4,7 @@ AI engineering assessment project for **Joveo**.
 
 ## Live Demo
 
-**[Open Talent Market Scout](https://talent-market-scout-agent-gp4g3vjxx8rlbwbbktixz.streamlit.app/)**
+**[Open Talent Market Scout](https://talent-market-scout-agent-gp4g3vjxx8rlwbwbbktixz.streamlit.app/)**
 
 Enter a hiring request, answer clarification questions when needed, and generate a structured market research report with live job demand, salary benchmarks, in-demand skills, and hiring outlook.
 
