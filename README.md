@@ -71,7 +71,8 @@ For a detailed one-page technical overview, see [`docs/architecture-writeup.md`]
 │   └── streamlit_app.py
 ├── samples/
 │   ├── clear_request/
-│   └── ambiguous_request/
+│   ├── ambiguous_request/
+│   └── archive/
 ├── tests/
 ├── .env.example
 ├── .gitignore
@@ -117,7 +118,7 @@ The Streamlit frontend (`frontend/streamlit_app.py`) invokes the compiled `talen
 
 ## Human-in-the-Loop Clarification
 
-When a hiring request is missing `role` or `location`, or uses an overly broad title (e.g., `"Engineer"`), `clarification_node` pauses execution with `interrupt()` and returns 1–3 targeted questions. The Streamlit UI stores the session's `thread_id` in `st.session_state["thread_config"]` and resumes the exact same checkpointed thread via `Command(resume=answers)` when you click **Submit Answers**.
+When a hiring request is missing `role` or `location`, or uses an overly broad title or category (e.g., `"Engineering"` or `"Engineer"`), `clarification_node` pauses execution with `interrupt()` and returns 1–3 targeted questions. The Streamlit UI stores the session's `thread_id` in `st.session_state["thread_config"]` and resumes the exact same checkpointed thread via `Command(resume=answers)` when you click **Submit Answers**.
 
 ## Running the Test Suite
 
@@ -125,14 +126,14 @@ When a hiring request is missing `role` or `location`, or uses an overly broad t
 python -m unittest discover -s tests -v
 ```
 
-All unit and integration tests use mocked Gemini and Adzuna responses and make zero live API calls.
+All **73** unit and integration tests use mocked Gemini and Adzuna responses and make zero live API calls.
 
 ## Sample Runs
 
-Two live end-to-end sample runs are included under `samples/`:
+Two live end-to-end sample runs are included under `samples/` (in both recorded live runs, Gemini quota was exhausted and the deterministic fallback path produced the validated reports from live Adzuna postings):
 
-- **[`samples/clear_request/`](samples/clear_request/README.md):** *"Find recent Data Analyst job opportunities in Bangalore, India. Focus on entry-level and junior roles."* (25 fetched / 25 unique postings, `Competitive`).
-- **[`samples/ambiguous_request/`](samples/ambiguous_request/README.md):** *"Find Engineer jobs in Texas."* (demonstrates `interrupt()` with 3 questions and `Command(resume=...)` to `Software Engineer`, 20 fetched / 20 unique postings, `Competitive`).
+- **[`samples/clear_request/`](samples/clear_request/README.md):** *"Find recent Data Analyst job opportunities in Bangalore, India. Focus on entry-level and junior roles."* (**20** unique postings, **3** recent, **40.0%** salary disclosure, `Competitive`; deterministic fallback used due to Gemini quota exhaustion).
+- **[`samples/ambiguous_request/`](samples/ambiguous_request/README.md):** *"Find engineering jobs in Texas."* (demonstrates `interrupt()` with 3 questions and `Command(resume=...)` with `Civil Engineer`, `Entry-level/Junior`, `Onsite`; **20** unique postings, `Competitive`; deterministic fallback used due to Gemini quota exhaustion).
 
 ## Limitations & Known Issues
 
